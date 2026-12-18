@@ -1,0 +1,78 @@
+	BẢNG SO SÁNH TÍNH NĂNG ROUTER DRAYTEK																								
+	So Sánh Access Point																								
+	So Sánh Switch																								
+	Ver 9.0 (20260915) Cập nhật theo web DrayTek.com	V2925 Series (ngừng sx)	V2926 Plus (ngừng sx)	V2915 (ngừng sx)	V2915ac (ngừng sx)	V2915Fac (ngừng sx)	V2960F (ngừng sx)	V2960 (ngừng sx)	V2952 (ngừng sx)	V300B (ngừng sx)	V3220 (ngừng sx)	V3900 (ngừng sx)	V1000B (ngừng sx)	V3910 (ngừng sx)	V2927Fac (ngừng sx)	V2927Fax	V2927	V2136	V2136ax	V1100ax	V2928	V2962	V2963	V3912	V3912S
+	THÔNG TIN CHUNG																								
+	DrayOS version	4	4	4	4	4	Linux	Linux	3	Linux	4	Linux	4	4	4	4	4	5	5	5	5	4	5	4	4
+	NAT sessions	50k	60k	30k	30k	50k	80k	80k	60k	100k	80k	120k	1000k	500k	60k	60k	60k	50k	50k	50k	100k	300K	300K	1000k	1000k
+	CPU	Intel, Dual Core, 600Mhz	MIPS, Dual Core, 880Mhz	MIPS, Dual Core, 880Mhz	MIPS, Dual Core, 880Mhz	MIPS, Dual Core, 880Mhz	ARM A11 Dual Core, 450GHz	ARM A11 Dual Core, 450GHz	MIPS, Dual Core, 880Mhz	ARM A11 Dual Core, 450GHz	MIPS, Dual Core, 880Mhz	ARM A11 Dual Core, 650GHz	Marvell ARM A53 Quad Core, 1.2GHz	Marvell ARM A53 Quad Core, 1.2GHz	Intel, Dual Core, 800Mhz	Intel, Dual Core, 800Mhz	Intel, Dual Core, 800Mhz	ARM A53 Dual Core, 1.0GHz	ARM A53 Dual Core, 1.0GHz	ARM A53 Dual Core, 1.0GHz	 ARM A53 Quad Core, 1.2GHz	Marvell ARM A53 Dual Core, 1.2GHz	Filogic ARM A73 Qual-Core, 1.8GHz	Marvell ARM A53 Quad Core, 2.0GHz	Marvell ARM A53 Quad Core, 2.0GHz
+	RAM	128M DDR2	256M DDR3	128M DDR3	128M DDR3	128M DDR3	256M DRR2	256M DRR2	256M DDR3	256M DRR2	256M DDR3	256M DRR2	2G DDR4	2G DDR4	256M DDR3	512M DDR3	256M DDR3	512M DDR4	512M DDR4	512M DDR4	1G DDR4	2G DDR4	2G DDR4 (8G eMMC)	8G DDR4	8G DDR4 (SSD 256G)
+	BĂNG THÔNG INTERNET (Mbps)																								
+	PPPoE	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	9.3 Gbps	9.3 Gbps	900 Mbps	900 Mbps	900 Mbps	2 Gbps	2 Gbps	950 Mbps	9 Gbps	2.2 Gbps	9.3 Gbps	9.3 Gbps	9.3 Gbps
+	Static	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	900 Mbps	9.3 Gbps	9.3 Gbps	900 Mbps	900 Mbps	900 Mbps	2 Gbps	2 Gbps	950 Mbps	9 Gbps	2.2 Gbps	9.3 Gbps	9.3 Gbps	9.3 Gbps
+	Khả năng chịu tải tốt nhất (Tổng)	80	80	80	80	80	150	150	150	300	200	350	500	500	150	150	150	120	120	120	200	300	300	500 ~ 1000	500 ~ 1000
+	Wi-Fi tích hợp (model có "n"/"ac"/"ax")	-	-	-	5GHz AC: 60 2.4G N: 40 Tổng: 80	5GHz AC: 60 2.4G N: 40 Tổng: 80	-	-	-	-	-	-	-	-	5GHz AC: 60 2.4G N: 40 Tổng: 80	5GHz AC/AX: 60 2.4G N: 40 Tổng: 80	-	-	5GHz AC/AX: 50  2.4G N: 20  Tổng: 60	5GHz AC/AX: 50  2.4G N: 20  Tổng: 60	-	-	-	-	-
+	Số cổng WAN	2 x Giga	2 x Giga	2 x Giga Wan2 chuyển đổi từ LAN4 hoặc cổng USB	2 x Giga Wan2 chuyển đổi từ LAN4 hoặc cổng USB	WAN1: SFP WAN2: chuyển đổi từ LAN4 hoặc cổng USB	1 x SFP (100/1G) 1 x Giga	2 x Giga	1 x SFP Combo 1 x Giga	4 x Giga	4 x Giga	1 x SFP (100/1G) 4 x Giga	WAN/LAN + P1,2: 1G/10G (SFP/SFP+) + P3~6: 1G (tối đa 6 WAN vật lý và 40 wan ảo)	WAN/LAN + P1,2: 1G/10G (SFP/SFP+) + P3,4: 1G/2.5G + P5~8: 1G (tối đa 8 WAN vật lý và 40 wan ảo)	1 x SFP (100/1G) 1 x Giga	1 x SFP (100/1G) 1 x Giga	2 x Giga	P1: 2.5G (cố định) P2/P4: WAN/LAN (Max 2 WAN)	P1: 2.5G (cố định) P2/P4: WAN/LAN (Max 2 WAN)	WAN1: GPON WAN2: LAN/WAN	P1: 1G RJ45 (cố định) P2: 10G/SFP+ P3: 10G/RJ45 P5: 2.5GbE (WAN/LAN)  * Tối đa 3 WAN - P1 + P2 + P5 hoặc - P1 + P3 + P5	WAN/LAN P1: 1G/2.5G P2: 1G RJ45/SFP P3,4: 1G (tối đa 4 WAN vật lý và 16 wan ảo)	WAN/LAN + P1,2: 1G/10G (RJ45/SFP+) + P3: 1G/10G (SFP+) + P4~8: 1G/2.5G (tối đa 8 WAN vật lý và 20 wan ảo)	WAN/LAN + P1,2: 1G/10G (SFP/SFP+) + P3,4: 1G/2.5G + P5~8: 1G (tối đa 8 WAN vật lý và 40 wan ảo)	WAN/LAN + P1,2: 1G/10G (SFP/SFP+) + P3,4: 1G/2.5G + P5~8: 1G (tối đa 8 WAN vật lý và 40 wan ảo)
+	Số cổng LAN	4 x Giga	4 x Giga	4 x Giga	4 x Giga	4 x Giga	4 x Giga	4 x Giga	4 x Giga	2 x Giga	2 x Giga	1 x SFP (Ge) 2 x Giga	P7~P10 (LAN) 100M/1G (tối đa 10 port LAN)	WAN/LAN + P1,2: 1G/10G (SFP/SFP+) + P3,4: 1G/2.5G + P5~8: 1G P9~P12 (LAN) 100M/1G (tối đa 10 port LAN)	5 x Giga	5 x Giga	5 x Giga	1 x 2.5GbE 3 x Giga	1 x 2.5GbE 3 x Giga	4 x Giga	P3: 10G/RJ45 P4: 10G/SFP+ *P3,P4 chỉ chọn 1 P5: 2.5G (WAN/LAN) P6~8: 1G / RJ45 (tối đa 5 port LAN)	WAN/LAN P1: 1G/2.5G P2: 1G RJ45/SFP P3,4: 1G P5,6: 100/1G (tối đa 5 port LAN)	WAN/LAN + P1,2: 1G/10G (RJ45/SFP+) + P3: 1G/10G (SFP+) + P4~8: 1G/2.5G P9~P12 (LAN) 100M/1G (tối đa 10 port LAN)	WAN/LAN + P1,2: 1G/10G (SFP/SFP+) + P3,4: 1G/2.5G + P5~8: 1G P9~P12 (LAN) 100M/1G (tối đa 10 port LAN)	WAN/LAN + P1,2: 1G/10G (SFP/SFP+) + P3,4: 1G/2.5G + P5~8: 1G P9~P12 (LAN) 100M/1G (tối đa 10 port LAN)
+	Số cổng USB (3G/4G/LTE)	2	2	1	1	1	2	2	2	2	2	2	-	-	2	2	2	2	2	1	2	-	-	-	-
+	Vlan trên WAN cho internet	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Bridge Vlan cho IPTV	✓	✓	✓	✓	✓	✓	✓	✓	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	IPTV IGMP (FPT)	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Vlan/Subnet trên LAN (802.1q)	8	8	4	4	4	20	20	8	4	8	50	100	100	8	8	8	4	4	4	8	20	20	100	100
+	Link Aggregation (Gộp Port LAN)	-	-	-	-	-	-	-	-	-	-	-	LAG	LAG	LAG	LAG	LAG	-	-	-	-	LAG	-	LAG	LAG
+	LOADBALANCE & ĐỊNH TUYẾN																								
+	Load-Balance (IP/Session based)	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Policy/Static/Inter-Vlan Route	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Policy Route theo nhóm WAN	-	-	✓	✓	✓	✓	✓	-	✓	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Policy Route SLA	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	-	✓	-	-
+	OSPF / BGP / RIP	-	BGP	-	-	-	✓	✓	BGP	✓	BGP	✓	-	✓	BGP	BGP	BGP	OSPF / BGP	OSPF / BGP	OSPF / BGP	✓	✓	✓	✓	✓
+	High Availability	✓	✓	-	-	-	✓	✓	✓	-	✓	✓	✓	✓	✓	✓	✓	-	-	-	-	✓	-	✓	✓
+	VRRP	-	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	-	-	-	-	✓	-	✓	✓
+	FIREWALL & QUẢN LÝ NGƯỜI DÙNG																								
+	DMZ, NAT, Open Port, DoS	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Port Knocking (TOTP)	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	IP/MAC/Port Filter	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Country Filter (theo quốc gia)	✓	✓	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	User Management	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	IAM/Zero Trust	IAM/Zero Trust	IAM/Zero Trust	IAM/Zero Trust	✓	IAM/Zero Trust	✓	✓
+	Keyword/ URL / DNS Filter	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	URL/Keyword	URL/Keyword	URL/Keyword	URL/Keyword	✓	URL/Keyword	✓	✓
+	Application Filter	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Web Content Filter (License)	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	IP/URL Reputation Filters (License)	-	-	-	-	-							-	✓	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓
+	Threat Protection (License)	-	-	-	-	-							-	-	-	-	-	✓	✓	-	✓	-	✓	-	-
+	Linux APP/Docker	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓
+	Suricata	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓
+	DraySOAR (License)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓
+	IDS/IPS (License)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	Coming soon	-	Coming soon	Coming soon	Coming soon
+	Wi-Fi Marketing	✓	✓	✓	✓	✓							✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Quản lý băng thông & Session & QoS	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	* Băng thông: theo nhóm IP * Session: theo IP	* Băng thông: theo nhóm IP * Session: theo IP	* Băng thông: theo nhóm IP * Session: theo IP	* Băng thông: theo nhóm IP * Session: theo IP	✓	* Băng thông: theo nhóm IP * Session: theo IP	✓	✓
+	VPN																								
+	Tổng số kênh VPN (H2L / L2L)	50	50	16	16	16	200	200	200	-	200	500	2	500	50	50	50	16	16	16	50	200	200	500	500
+	L2TP	✓	✓	✓	✓	✓	✓	✓	✓	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	-	✓	✓	✓	✓	✓
+	PPTP	✓	✓	✓	✓	✓	✓	✓	✓	-	✓	✓	✓	✓	✓	✓	✓	-	-	-	-	✓	-	✓	✓
+	EasyVPN	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	OpenVPN	✓	✓	✓	✓	✓	✓	✓	✓	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	SSL	✓	✓	✓	✓	✓	✓	✓	✓	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	-	✓	✓	✓	✓	✓
+	WireGuard	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	IPSEC	✓	✓	✓	✓	✓	✓	✓	✓	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	IPSec Throughput (Mbps)	200	200	200	200	200	600	600	200	-	200	900	100	2500	250	250	250	350	350	180	400	800	-	3000	3000
+	WireGuard Throughput (Mbps)									-				350				40	40	40	100	300	-	900	900
+	SSL Throughput (Mbps)	120	120	120	120	120	300	300	90	-	90	400	20	1300	150	150	150	-	-	-	-	500	-	3300	3300
+	SD-WAN	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	-	-	-	-	✓	✓	✓	✓
+	QUẢN LÝ THIẾT BỊ																								
+	Có thể sử dụng file backup của	-	2925/2926	2912	2912	2912	-	-	2920/2925	-	3220	-	-	-	2925/2926	2925/2926	2925/2926	-	-	-	2927	2927 (Export File)	-	-	-
+	DrayDDNS (tên miền miễn phí)	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Let's Encrypt CA Free	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Dynamic DNS (Dyndns, NoIP,…)	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	CloudFlare DDNS	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	CloudFlare Tunnel	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓
+	VigorACS (License)	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	DrayTek Cloud (Free)	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+	Onsite Controller (Free)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	-	✓	-	✓	✓	✓
+	Central AP Management (APM)	20	20	-	-	-	50	50	30	30	30	50	50	50	20	20	20	20	20	10	20	50	50	50	50
+	Central Switch Management (SWM)	10	10	-	-	-	10	10	10	10	10	20	30	30	10	10	10	5	5	5	10	30	30	30	30
+																									
+	Các ký tự phía sau model đại diện cho tính năng cộng thêm (Khi chọn model nên lưu ý)																								
+	(*) WAN  chạy Static. PPPoE băng thông sẽ thấp hơn																								
+	"F" Cổng WAN 1 là quang trực tiếp (Fiber)																								
+	"V" Hỗ trợ VoIP																								
+	"N/AC/AX" Hỗ trợ Wifi chuẩn N/AC/AX																								

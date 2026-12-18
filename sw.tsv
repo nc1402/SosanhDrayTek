@@ -1,0 +1,61 @@
+Bảng So Sánh DrayTek VigorSwitch																						
+So Sánh Access Point																						
+So Sánh Router																						
+Thông số / Specification	VigorSwitch Q60x	VigorSwitch Q1070x	VigorSwitch PQ1070x	VigorSwitch Q1100x	VigorSwitch G1080 (Ngừng SX)	VigorSwitch G1282	VigorSwitch P1282	VigorSwitch G2100 (Ngừng SX)	VigorSwitch P2100 (Ngừng SX)	VigorSwitch Q2121x	VigorSwitch PQ2121x	VigorSwitch G2282x	VigorSwitch P2282x	VigorSwitch PQ2200xb	VigorSwitch Q2200x	VigorSwitch PQ2300xb	VigorSwitch Q2300x	VigorSwitch PX2060	VigorSwitch P2542xh	VigorSwitch G2542x	VigorSwitch P2542x	VigorSwitch FX2120
+Switch Type	Unmanaged	Smart Lite	Smart Lite	Smart Lite	Smart Lite	Web Smart	Web Smart	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed	L2+ Managed
+Performance																						
+Buffer Size (Mbit)	8	8	8	8	2	4.2	4.2	4.1	4.1	12	12	12	12	12	12	16	16	12	16	16	16	16
+Switching Capacity (Gbps)	45	65	65	80	16	56	56	20	20	120	120	128	128	160	160	240	240	120	216	216	216	240
+Forwarding Rate (64 bytes)(Mpps)	33.5	48.36	48.36	59.52	11.9	41.7	41.7	14.88	14.88	89.28	89.28	95.2	95.2	119.04	119.04	178.56	178.56	89.28	160.7	160.7	160.7	178.56
+MAC Address Table	4K	16K	16K	16K	4K	8K	8K	8K	8K	16K	16K	16K	16K	16K	16K	32K	32K	16K	32K	32K	32K	32K
+Max. Jumbo Frame (KB)	12	10	10	10	9	9	9	9	9	10	10	12	12	10	10	12	12	12	12	12	12	12
+L3 Routing Table	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+Port																						
+1GbE	-	-	-	-	8	24	24	8	8	-	-	24	24	-	-	-	-	-	48	48	48	-
+2.5GbE	5	5	5	8	-	-	-	-	-	8	8	-	-	16	16	24	24	-	-	-	-	-
+SFP (1GbE)	-	-	-	-	-	-	-	2	2	-	-	-	-	-	-	-	-	-	-	-	-	-
+SFP+ (10GbE)	1	2	2	2	-	-	-	-	-	4	4	4	4	4	4	6	6	2	6	6	6	12
+GbE/SFP Combo	-	-	-	-	-	4	4	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-
+Console (RJ-45)	-	-	-	-	-	-	-	1	1	1	1	1	1	1	1	1	1	-	1	1	1	1
+PoE																						
+PoE++(802.3af/at/bt) Ports	-	-	-	-	-	-	-	-	-	-	-	-	-	4	-	8	-	4	-	-	-	-
+PoE+(802.3af/at) Ports	-	-	5	-	-	-	24	-	8	-	8	-	24	12	-	16	-	-	48	-	48	-
+PoE Power Budget (watts)	-	-	75	-	-	-	400	-	140	-	140	-	400	400	-	400	-	140	680	-	400	-
+LAN																						
+Spanning Tree	-	STP, RSTP	STP, RSTP	STP, RSTP	-	STP, RSTP	STP, RSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP	STP, RSTP, MSTP
+Link Aggregation Group (LACP)	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+LACP Group	-	-	-	-	1	8	8	4	4	8	8	8	8	8	8	8	8	8	8	8	8	8
+LACP Port per Group	-	-	-	-	2	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8
+ONVIF Surveilance	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+VLAN																						
+Số VLAN	-	32	32	32	8	512	512	512	512	512	512	512	512	512	512	512	512	512	512	512	512	512
+GVRP	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+QinQ (Basic)	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+Layer3 Features																						
+Static Route	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+VLAN Route	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+DHCP Server	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+Multicast																						
+IGMP Snooping	-	v1, v2, v3	v1, v2, v3	v1, v2, v3	v2	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)	v2, v3(BISS)
+IGMP Querier	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+MLD Snooping	-	v1*, v2*	v1*, v2*	v1*, v2*	-	-	-	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2	v1, v2
+Filtering / Throttling	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+MVR	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+QoS																						
+Number of QoS Queues	-	7	7	7	4	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8
+Queue Schedule	-	SPQ, WRR	SPQ, WRR	SPQ, WRR	WFQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR	SPQ, WRR
+Rate Limiting	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+Security																						
+IP Conflict Prevention	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+IP Source Guard	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+Dynamic ARP Inspection	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+DHCP Snooping	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+Traffic Control	-	Storm Control	Storm Control	Storm Control	Storm Control	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense	Storm Control, DoS Defense
+Management																						
+sFlow	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+SNMP	-	-	-	-	-	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3	v1, v2c, v3
+LLDP	-	✓	✓	✓	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+LLDP-MED	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+Switch Management (Router-based)	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
+VigorConnect (Since f/w)	-	-	-	-	V1.05.0	V2.6.9	V2.7.0	V2.6.5	V2.6.5	V2.8.1	V2.8.1	V2.9.1	V2.9.1	V2.7.1	V2.7.1	V2.9.4	V2.9.4	-	-	-	-	V3.7.0
+VigorACS (Since f/w)	-	-	-	-	-	V2.6.9	V2.7.0	V2.6.5	V2.6.5	V2.8.1	V2.8.1	V2.9.1	V2.9.1	V2.7.1	V2.7.1	V2.9.4	V2.9.4	V3.8.1	V3.9.8	V3.9.7	V3.9.8	V3.7.0
