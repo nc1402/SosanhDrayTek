@@ -55,6 +55,7 @@ test('Numeric threshold, exact model, availability and new columns',()=>{
   const c=prepare(cat,'router'),pat=compile(c)
   const run=q=>c.models.filter(search(c,q,pat).test).map(m=>m.id)
   assert.deepEqual(run('120 user'),['v2136','v2136ax','v2963'])
+  assert.deepEqual(run('120user'),run('120 user'))
   assert.deepEqual(run('MLO'),['v2963'])
   assert.deepEqual(run('2136'),['v2136'])
   assert.deepEqual(compareQuery(c,'so sánh 2136, 2963').chosen,['v2136','v2963'])

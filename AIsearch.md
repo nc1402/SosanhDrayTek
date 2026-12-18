@@ -37,7 +37,7 @@ router:
   vpn_channels:
     row: "Tổng số kênh VPN (H2L / L2L)"
     op: min
-    phrases: ["{n} kênh vpn", "{n} vpn tunnel", "vpn {n} kênh", "{n} vpn"]
+    phrases: ["{n} kênh vpn", "{n} vpn tunnel", "vpn {n} kênh", "{n} vpn", "vpn {n}"]
   easyvpn:
     row: "EasyVPN"
     op: "yes"
@@ -284,7 +284,7 @@ sw:
   poe_ports:
     rows: ["PoE+(802.3af/at) Ports", "PoE++(802.3af/at/bt) Ports"]
     op: sum_min
-    phrases: ["{n} port poe", "{n} cổng poe", "poe {n} cổng", "{n} cổng poe+", "{n} port poe+"]
+    phrases: ["{n} port poe", "{n} ports poe", "{n} cổng poe", "poe {n} cổng", "poe {n} port", "poe {n} ports", "{n} cổng poe+", "{n} port poe+"]
   poe_bt:
     row: "PoE++(802.3af/at/bt) Ports"
     op: min
@@ -450,7 +450,7 @@ sw:
 
 ## Kiểm tra mỗi khi bổ sung quy tắc
 
-Các ví dụ sau kiểm tra cách hiểu câu hỏi. Kết quả model thực tế được tính lại từ bản TSV đang dùng. Với Switch, tổng PoE chỉ cộng hai dòng khi xác nhận đây là các nhóm cổng riêng biệt. Cần xem lại quy ước này nếu nhà cung cấp đổi cách thống kê.
+Khi tìm “IDS/IPS”, cần phân biệt sản phẩm có dòng Suricata và tính năng IDS/IPS (License) dự kiến phát hành. Các ví dụ sau kiểm tra cách hiểu câu hỏi. Kết quả model thực tế được tính lại từ bản TSV đang dùng. Với Switch, tổng PoE chỉ cộng hai dòng khi xác nhận đây là các nhóm cổng riêng biệt. Cần xem lại quy ước này nếu nhà cung cấp đổi cách thống kê.
 
 | Câu khách nhập | Điều kiện phải nhận ra | Lỗi cần tránh |
 |---|---|---|

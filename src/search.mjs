@@ -1,6 +1,6 @@
 import {available,positive,negative,numeric,norm,core} from './catalog.mjs'
 const esc=s=>s.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')
-const phrase=s=>esc(norm(s)).replace('\\{n\\}','(\\d+(?:[.,]\\d+)?)').replace(/ /g,'\\s+')
+const phrase=s=>esc(norm(s)).replace(/(\\\{n\\\}) /g,'$1\\s*').replace('\\{n\\}','(\\d+(?:[.,]\\d+)?)').replace(/ /g,'\\s+')
 const boundary=pattern=>new RegExp('(?<![a-z0-9+.])(?:'+pattern+')(?![a-z0-9+]|\\.\\d)','g')
 const num=s=>Number(s.replace(',','.'))
 const stop=new Set('tim kiem cho toi muon can co va voi ho tro loai thiet bi mot nao hay dung de duoc la cua cac nhung mua giup mang bo phat tu it nhat router draytek switch vigorswitch ap vigorap vigor sw access point for with and'.split(' '))
@@ -83,10 +83,20 @@ export function compile(cat) {
     stat('(\\d+(?:[.,]\\d+)?)\\s*gbps','mbps','PPPoE',1000,' Mbps')
     stat('(\\d+)\\s*mbps','mbps','PPPoE',1,' Mbps')
     stat('(?:internet|bang thong|goi cuoc)\\s*(\\d+(?:[.,]\\d+)?)\\s*g(?:bps)?','mbps','PPPoE',1000,' Mbps')
+    // Consume a port count and a speed together before either shorter pattern.
     for(const side of ['wan','lan']){
+      add('(\\d+)\\s*(?:cong )?'+side+'\\s+(2[.,]5|10|1)\\s*g(?:be)?',match=>{
+        const count=Number(match[1]),speed=num(match[2])
+        return {label:side.toUpperCase()+' ≥ '+count+' · có cổng ≥ '+speed+' Gbps',
+          test:m=>m.stats[side]>=count && m.stats[side+'G']>=speed}
+      },3)
       stat(side+'\\s*(2[.,]5|10|1)\\s*g(?:be)?',side+'G',side.toUpperCase(),1,' Gbps')
       stat('(2[.,]5|10|1)\\s*g(?:be)?\\s*'+side,side+'G',side.toUpperCase(),1,' Gbps')
     }
+    add('(2[.,]5|10)\\s*g(?:be)?',match=>{
+      const g=num(match[1])
+      return {label:'Cổng WAN hoặc LAN ≥ '+g+' Gbps',test:m=>m.stats.wanG>=g||m.stats.lanG>=g}
+    },1)
     add('(?:dual[ -]?wan|hai wan|du phong mang)',()=>({label:'WAN ≥ 2',test:m=>m.stats.wan>=2}),2)
     rowTest('gpon','GPON',['Số cổng WAN'],v=>/\bGPON\b/i.test(v))
     rowTest('sfp\\+|sfp plus|sfpp','SFP+',['Số cổng WAN','Số cổng LAN'],(...v)=>/SFP\+/i.test(v.join(' ')))
@@ -153,7 +163,7 @@ function atom(cat,raw,patterns) {
       const hit=m=>cat.rows.find(r=>available(m.field(r.id))&&(checkWord(r.label)||checkWord(m.field(r.id))))
       const test=models.length ? m=>models.includes(m) : m=>norm(m.name).includes(token)||!!hit(m)
       if(!named&&!models.length&&!cat.models.some(test))unknown.push(token)
-      const a=text.indexOf(token)
+      const a=text.indexOf(token,Math.max(0,text.indexOf(left)))
       found.push({label:token,test,a,b:a+token.length})
     }
   }

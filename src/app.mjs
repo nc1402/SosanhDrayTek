@@ -60,6 +60,16 @@ function renderHints() {
   }else{
     out='Thử tìm '+settings[key].examples.map(q=>`<button data-search="${esc(q)}">${esc(q)}</button>`).join('')
   }
+
+  const q=norm(state.q)
+  if(!cmd&&q.length>=2&&query.unknown.length) {
+    let suggested=cat.rules.flatMap(r=>r.phrases).filter(p=>!p.includes('{n}')&&norm(p).startsWith(q))
+    if(key==='router'&&['ids','ips','ids/ips'].includes(q)){
+      suggested=['Suricata','IDS/IPS license','IDS/IPS sắp có']
+      out='<strong>Bạn muốn xem mục nào?</strong>'
+    } else if(suggested.length)out+=' · Thử tìm'
+    out+=[...new Set(suggested)].slice(0,5).map(p=>'<button data-search="'+esc(p)+'">'+esc(p)+'</button>').join('')
+  }
   $('hints').innerHTML=out
 }
 function renderBar(){
@@ -145,7 +155,7 @@ async function download(fmt) {
   try{
     await refresh()
     if(!dialog.open||previous!==version.hash||ids!==selected().map(m=>m.id).join('|')||before!==JSON.stringify($('complete')?.checked?{}:options()))return
-    if(stale&&!confirm('Chưa xác minh được bản mới. Xuất từ dữ liệu ngày '+today(version.built)+'?'))return
+    if(stale&&!confirm('Chưa xác minh được bản mới. Xuất từ dữ liệu ngày '+today(version.built)+'?')){ $('exportStatus').textContent='Đã hủy xuất file.';return }
     const d=exportData(cat,selected(),opts,version)
     const blob=fmt==='pdf'?buildPdf(d):buildXlsx(d)
     const url=URL.createObjectURL(blob)
@@ -252,6 +262,7 @@ const decode=b=>JSON.parse(new TextDecoder().decode(b))
 async function sync(manual) {
   const next=decode(await get('./version.json?t='+Date.now()))
   if(!/^[a-f0-9]{64}$/.test(next.hash)||next.schema!==1)throw Error('Phiên bản chưa hợp lệ.')
+  if(!/^[a-f0-9]{12}$/.test(next.app))throw Error('Mã giao diện không hợp lệ.')
   if(next.app!=='__APP_VERSION__'){
     if(!version && !location.search.includes('app='+next.app)){
       location.replace(location.pathname+'?app='+next.app+location.hash)
