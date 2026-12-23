@@ -6,7 +6,7 @@ export const negative = s => /^(?:[-–—]|no|khong|khong ho tro|false|0)$/.tes
 export const available = s => !!s && !planned(s) && !negative(s) && !/^(?:n\/a|unknown|chua co du lieu|\?)$/.test(norm(s))
 export const positive = s => /^(?:✓|✔|yes|true|co|ho tro|1)$/.test(norm(s))
 export function numeric(v) {
-  const text=norm(v).replace(/(\d),(\d)/g,'$1.$2')
+  const text=norm(v).replace(/\b\d{1,3}(?:,\d{3})+(?=\s*(?:mbps|mhz|w|$))/g,m=>m.replaceAll(',','')).replace(/(\d),(\d)/g,'$1.$2')
   const n=text.match(/^(\d+(?:\.\d+)?)\s*(gbps|mbps|k|w|mhz|gb|kb|mb|mpps|g)?(?:\s*\(.*\)|\s*[~–-]\s*\d[\d.]*)?$/)
   return n ? Number(n[1]) * (['k','gbps'].includes(n[2]) ? 1000 : 1) : null
 }

@@ -19,48 +19,10 @@ export const settings={
  sw:{name:'Switch',title:'Thông số Switch',examples:['24 port PoE 400W','4 cổng PoE++ 4 SFP+','So sánh Q1070x, Q1100x'],
    basics:{ports:'Tổng cổng mạng',poe:'Số cổng PoE',power:'Công suất PoE (W)',sfp:'Số cổng SFP+ (10G)',capacity:'Switching Capacity (Gbps)'}}
 }
-const beginCaps=s=>s.charAt(0).toUpperCase()+s.slice(1).toLocaleLowerCase('vi')
-const displayGroup=s=>s.replace(/^\d+[.)]\s*/,'').replace('KHẢI NĂNG','KHẢ NĂNG').replace(/^[^a-z]*$/u,t=>beginCaps(t).replace(/\b(wi-fi|wlan|vpn|lan|wan|qos|poe|usb|mbps|vlan)\b/gi,n=>({ 'wi-fi':'Wi-Fi',qos:'QoS',poe:'PoE',mbps:'Mbps'}[n]||n.toUpperCase())))
 export const opts=(pairs,value)=>pairs.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(value)?'selected':''}>${esc(l)}</option>`).join('')
-export function filters(cat) {
-  const sets=new Map(),availableBasic=settings[cat.k].basics
-  const add=(group,id,label,type,get,values=[])=>{
-    if(!sets.has(group))sets.set(group,[])
-    sets.get(group).push({id,label,type,get,values})
-  }
-  if(cat.k==='sw')add('Cấu hình tối thiểu','poeMode','Loại switch','select',m=>m.stats.poe===null?'':m.stats.poe?'Có PoE':'Không PoE',['Có PoE','Không PoE'])
-  for(const [key,label] of Object.entries(availableBasic)){
-    add('Cấu hình tối thiểu',key,label,'number',m=>m.stats[key])
-  }
-  const quick=cat.k==='ap'?['Thế hệ Wi-Fi','Phương thức lắp đặt','Môi trường hoạt động','Phương thức cấp nguồn']:cat.k==='router'?['DrayOS version']:['Switch Type']
-  const handled=cat.k==='router'?['PPPoE','NAT sessions','Khả năng chịu tải tốt nhất (Tổng)','Tổng số kênh VPN (H2L / L2L)']:cat.k==='ap'?['Số lượng Client 5Ghz','Số lượng Client 2.4Ghz','Tốc độ tối đa']:['Switching Capacity (Gbps)','SFP+ (10GbE)','PoE Power Budget (watts)']
-  for(const row of cat.rows){
-    if(handled.includes(row.label))continue
-    const real=[...new Set(row.vals.filter(available))]
-    const group=quick.includes(row.label)?'Cấu hình tối thiểu':displayGroup(row.group)
-    const field=m=>m.field(row.id)
-    if(real.length && (quick.includes(row.label)||(!real.every(positive)&&real.length<=8&&real.some(x=>numeric(x)===null)&&real.every(x=>x.length<36)))){
-      add(group,row.id,row.label,'select',field,real)
-    }else if(real.length&&real.every(x=>numeric(x)!==null)&&!real.every(positive)){
-      add(group,row.id,row.label+(/gbps/i.test(real.join(' '))?' (Mbps)':''),'number',m=>numeric(field(m)))
-    }else if(real.length)add(group,row.id,row.label,'check',m=>available(field(m)))
-    if(row.vals.some(planned))add(group,row.id+'|later',row.label+' · Sắp có','check',m=>planned(field(m)))
-  }
-  return sets
-}
-export function filterHTML(sets,state){
-  const row=f=>{
-    const name=esc(f.label),key=esc(f.id),v=state.filters.get(f.id)??''
-    const attr=`data-filter="${key}"`
-    if(f.type==='check')return `<label><input type="checkbox" ${attr} ${v?'checked':''}>${name}</label>`
-    const el=f.type==='select'?`<select ${attr}>${opts([['','Tất cả'],...f.values.map(v=>[v,v])],v)}</select>`:`<input type="number" min="0" step="any" inputmode="decimal" ${attr} placeholder="Từ…" value="${esc(v)}">`
-    return `<label class="field">${name}${el}</label>`
-  }
-  return `<div class="between filterHead"><strong>${icon('filter')} Bộ lọc</strong><button data-act="resetFilters">Đặt lại</button><button id="hideFilters" data-act="dismiss" aria-label="Đóng bộ lọc">×</button></div>`+
-    [...sets].map(([name,list],i)=>`<details ${!i||list.some(f=>state.filters.has(f.id))?'open':''}><summary>${esc(name)}</summary><div class="inputs">${list.map(row).join('')}</div></details>`).join('')+
-    '<button id="apply" data-act="dismiss">Xem kết quả</button>'
-}
-export const fits=(m,applied)=>applied.every(([f,v])=>f.type==='number'?f.get(m)!=null&&f.get(m)>=Number(v):f.get(m)===v)
+export {filters,fits,filterValueLabel} from './filters.mjs'
+import {filterHTML as renderFilterHTML} from './filters.mjs'
+export const filterHTML=(sets,state)=>renderFilterHTML(sets,state,{esc,opts,icon})
 export function card(cat,m,sel,query){
   const k=cat.k,v=m.value,s=m.stats
   let sub,metrics,specs,tags

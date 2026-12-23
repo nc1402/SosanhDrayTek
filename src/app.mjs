@@ -1,12 +1,12 @@
 import {prepare,exportData,norm,core} from './catalog.mjs'
 import {compile,search,compareQuery} from './search.mjs'
-import {icon,settings,esc,opts,filters,filterHTML,card,fits,tableHTML,notes} from './ui.mjs'
+import {icon,settings,esc,opts,filters,filterHTML,card,fits,filterValueLabel,tableHTML,notes} from './ui.mjs'
 import {buildPdf,buildXlsx} from './export.mjs'
 
 const $=id=>document.getElementById(id)
 const dialog=$('modal')
 const keys=Object.keys(settings)
-const initial=()=>({q:'',sel:new Set(),filters:new Map(),sort:'',disc:false,cmd:null})
+const initial=()=>({q:'',sel:new Set(),filters:new Map(),openGroups:new Set(),sort:'',disc:false,cmd:null})
 const states=Object.fromEntries(keys.map(k=>[k,initial()]))
 let key,cat,state,all,version,visible=[],pending=null,stale=false,detail=null
 let only=false,hide=false,timer,query,changed=false
@@ -90,7 +90,13 @@ function render(){
   $('summary').innerHTML=`${visible.length} thiết bị <small>/ ${cat.models.length} model</small>`
   $('mobileFilters').innerHTML=icon('filter')+' Bộ lọc'+(applied.length?' ('+applied.length+')':'')
   $('apply').textContent=`Xem ${visible.length} thiết bị`
-  $('chips').innerHTML=applied.map(([f,v])=>`<button data-unfilter="${esc(f.id)}">${esc(f.label)}${f.type==='number'?' ≥ ':f.type==='check'?'':' · '}${v===true?'':esc(v)} ×</button>`).join('')
+  for(const group of $('filters').querySelectorAll('[data-filter-group]')){
+    const n=(cat.sets.get(group.dataset.filterGroup)||[]).filter(f=>state.filters.has(f.id)).length
+    const badge=group.querySelector('.filter-count')
+    badge.hidden=!n
+    badge.textContent=n
+  }
+  $('chips').innerHTML=applied.map(([f,v])=>`<button data-unfilter="${esc(f.id)}">${esc(filterValueLabel(f,v))} ×</button>`).join('')
   renderHints()
   const suggest=cat.models.filter(m=>core(state.q).length>=2&&m.core.includes(core(state.q).slice(0,3))).slice(0,4)
   $('grid').innerHTML=visible.length ? visible.map(m=>card(cat,m,state.sel.has(m.id),query)).join('') :
@@ -177,7 +183,7 @@ async function download(fmt) {
 function trigger(action){
   switch(action){
     case 'dismiss': drawer(false);break
-    case 'resetFilters':state.filters.clear();state.disc=false;$('disc').checked=false;$('filters').innerHTML=filterHTML(cat.sets,state);render();break
+    case 'resetFilters':state.filters.clear();state.openGroups.clear();state.disc=false;$('disc').checked=false;$('filters').innerHTML=filterHTML(cat.sets,state);render();break
     case 'reset':trigger('resetFilters');input('');break
     case 'unselect':state.sel.clear();if(state.cmd)input('');else render();break
     case 'compare':showModal();break
@@ -223,10 +229,24 @@ document.addEventListener('change',e=>{
     $('option').focus()
   }
 })
+$('filters').addEventListener('toggle',e=>{
+  if(!state||!e.target.dataset.filterGroup||!e.target.isConnected)return
+  const name=e.target.dataset.filterGroup
+  if(e.target.open)state.openGroups.add(name)
+  else state.openGroups.delete(name)
+},true)
 $('filters').oninput=e=>{
   const el=e.target,id=el.dataset.filter
-  if(!id)return
-  const v=el.type==='checkbox'?el.checked:el.value
+  if(!id||el.disabled)return
+  let v=el.type==='checkbox'?el.checked:el.value
+  if(el.type==='range'){
+    const values=JSON.parse(el.dataset.values),labels=JSON.parse(el.dataset.labels),i=Number(el.value)
+    v=i?String(values[i-1]):''
+    const text=i?'≥ '+labels[i-1]:'Bất kỳ'
+    el.setAttribute('aria-valuetext',text)
+    const badge=el.closest('.filter-range').querySelector('[data-range-label]')
+    badge.textContent=text
+  }
   if(v&&!(el.type==='number'&&Number(v)<0))state.filters.set(id,v)
   else state.filters.delete(id)
   render()
@@ -298,7 +318,7 @@ async function sync(manual) {
       }
       for(const [id,v] of current.filters){
         const f=fresh[k].filterMap.get(id)
-        if(!f||f.type==='select'&&!f.values.includes(v))current.filters.delete(id)
+        if(!f||(['select','rank'].includes(f.type)&&!f.values.includes(v)))current.filters.delete(id)
       }
     }
     changed=!!version
