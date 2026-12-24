@@ -133,8 +133,8 @@ def attach_rules(s,data):
             labels=rule.get("rows",[rule.get("row")])
             check(isinstance(labels,list) and labels and len(set(labels))==len(labels),tag+" dòng thiếu hoặc trùng")
             if op=="model_equivalent":
-                check(k=="router" and len(labels)==3 and "value" not in rule and "unit" not in rule,
-                      tag+" cần đúng ba dòng tải, CPU, RAM theo thứ tự và chỉ áp dụng cho router")
+                check(k=="router" and len(labels)==4 and "value" not in rule and "unit" not in rule,
+                      tag+" cần đúng bốn dòng tải, CPU, RAM, Wi-Fi tích hợp theo thứ tự và chỉ áp dụng cho router")
             fields=[]
             for label in labels:
                 found=[r for r in cat["rows"] if r["label"]==label and ("group" not in rule or rule["group"]==r["group"])]

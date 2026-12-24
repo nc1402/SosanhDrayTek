@@ -60,6 +60,18 @@ function ramMB(value) {
   const size=m?num(m[1])*(m[2][0]==='g'?1024:1):NaN
   return Number.isFinite(size)&&size>0?size:null
 }
+// The integrated Wi-Fi row is the source of truth, not the model suffix.
+// 0 means explicitly no Wi-Fi; null means absent/unrecognized data.
+const wifiNames={4:'N (Wi-Fi 4)',5:'AC (Wi-Fi 5)',6:'AX (Wi-Fi 6)',7:'BE (Wi-Fi 7)'}
+function wifiGeneration(value) {
+  if(negative(value))return 0
+  if(!available(value))return null
+  const s=norm(value)
+  const standards={n:4,ac:5,ax:6,be:7}
+  const found=[...s.matchAll(/\b(?:802\.11\s*)?(n|ac|ax|be)\b/g)].map(m=>standards[m[1]])
+  for(const m of s.matchAll(/\bwi-?\s*fi\s*([4567])(?:e)?\b/g))found.push(Number(m[1]))
+  return found.length?Math.max(...found):null
+}
 function equivalentRule(cat,rule,modelCode) {
   const matches=exactCode(cat,modelCode.replace(/^draytek\s+/,''))
   const fields=rule.fields
@@ -69,9 +81,15 @@ function equivalentRule(cat,rule,modelCode) {
     const label=matches.length>1?'Cần chọn rõ model: '+modelCode:!target?'Không tìm thấy model: '+modelCode:'Chưa có dữ liệu tải của '+target.name
     return {label,test:()=>false,id:rule.id}
   }
+  const refWifi=wifiGeneration(target.field(fields[3]))
+  if(refWifi===null)return {label:'Chưa rõ Wi-Fi tích hợp hoặc chuẩn Wi-Fi của '+target.name,test:()=>false,id:rule.id}
+  const wifiRequired=refWifi>0
+  const wifiOf=m=>wifiGeneration(m.field(fields[3]))
+  const wifiLabel=wifiRequired?' · Wi-Fi từ '+wifiNames[refWifi]+' trở lên':''
   const refCPU=cpuSpec(target.field(fields[1])),refRAM=ramMB(target.field(fields[2]))
   const tier=m=>{
     if(m.id===target.id)return Infinity
+    if(wifiRequired&&(wifiOf(m)??0)<refWifi)return Infinity
     const load=numeric(m.field(fields[0]))
     if(load===null||load<=0)return Infinity
     if(load>=targetLoad)return 0
@@ -80,10 +98,11 @@ function equivalentRule(cat,rule,modelCode) {
     const all=[cpu.cores,cpu.mhz,ram],ref=[refCPU.cores,refCPU.mhz,refRAM]
     return all.every((v,i)=>v>=ref[i])&&all.some((v,i)=>v>ref[i])?1:Infinity
   }
-  return {id:rule.id,fields,label:'Thay thế '+target.name+' · tải ≥ '+targetLoad+' hoặc CPU/RAM mạnh hơn (cân nhắc)',
+  return {id:rule.id,fields:wifiRequired?fields:fields.slice(0,3),label:'Thay thế '+target.name+' · tải ≥ '+targetLoad+' hoặc CPU/RAM mạnh hơn (cân nhắc)'+wifiLabel,
     test:m=>Number.isFinite(tier(m)),rank:tier,
-    reason:m=>tier(m)===0?'Đạt tải tham chiếu '+target.name+' (≥ '+targetLoad+')':
-      'Cần cân nhắc: tải công bố thấp hơn '+target.name+'; số nhân/xung nhịp CPU và RAM không giảm, ít nhất một thông số tăng. Kiểm tra tải thực tế.'}
+    reason:m=>(tier(m)===0?'Đạt tải tham chiếu '+target.name+' (≥ '+targetLoad+')':
+      'Cần cân nhắc: tải công bố thấp hơn '+target.name+'; số nhân/xung nhịp CPU và RAM không giảm, ít nhất một thông số tăng. Kiểm tra tải thực tế.')+
+      (wifiRequired?' · Wi-Fi '+wifiNames[wifiOf(m)]+' đạt yêu cầu':'')}
 }
 export function compareQuery(cat,raw) {
   const cmd=norm(raw).match(/^(?:so\s*sanh|compare|cmp)\b\s*[:\-]?\s*(.*)$/)
