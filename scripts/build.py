@@ -18,7 +18,7 @@ DISC = re.compile(r"\s*[\[(]?\s*ngừng\s*(sx|sản xuất)\s*[\])]?\s*$", re.I)
 GROUPS = {"Performance", "Port", "PoE", "LAN", "VLAN", "Layer3 Features", "Multicast",
           "QoS", "Security", "Management", "THÔNG TIN CHUNG", "BĂNG THÔNG INTERNET (Mbps)",
           "LOADBALANCE & ĐỊNH TUYẾN", "FIREWALL & QUẢN LÝ NGƯỜI DÙNG", "VPN", "QUẢN LÝ THIẾT BỊ"}
-OPS = {"min", "sum_min", "range_min", "rate_min", "yes", "equals", "status", "has", "contains"}
+OPS = {"min", "sum_min", "range_min", "rate_min", "yes", "equals", "status", "has", "contains", "model_equivalent"}
 def check(condition, msg):
     if not condition:
         raise ValueError(msg)
@@ -128,9 +128,13 @@ def attach_rules(s,data):
             check(isinstance(rule,dict) and not set(rule)-{"op","row","rows","group","unit","phrases","value"},tag+" sai thuộc tính")
             op=rule.get("op")
             check(op in OPS,tag+" sai phép lọc")
-            check(("rows" in rule)==(op=="sum_min") and ("row" in rule)==(op!="sum_min"),tag+" kiểm tra row/rows")
+            many=op in {"sum_min","model_equivalent"}
+            check(("rows" in rule)==many and ("row" in rule)==(not many),tag+" kiểm tra row/rows")
             labels=rule.get("rows",[rule.get("row")])
             check(isinstance(labels,list) and labels and len(set(labels))==len(labels),tag+" dòng thiếu hoặc trùng")
+            if op=="model_equivalent":
+                check(k=="router" and len(labels)==3 and "value" not in rule and "unit" not in rule,
+                      tag+" cần đúng ba dòng tải, CPU, RAM theo thứ tự và chỉ áp dụng cho router")
             fields=[]
             for label in labels:
                 found=[r for r in cat["rows"] if r["label"]==label and ("group" not in rule or rule["group"]==r["group"])]
@@ -146,8 +150,9 @@ def attach_rules(s,data):
             if op=="rate_min":
                 check(rule.get("unit") in ("Gbps","Mbps"),tag+" cần đơn vị tốc độ")
             for p in phrases:
-                check(isinstance(p,str) and 0<len(p.strip())<=160 and not re.search("[{}]",p.replace("{n}","")),tag+" sai cụm từ")
+                check(isinstance(p,str) and 0<len(p.strip())<=160 and not re.search("[{}]",p.replace("{n}","").replace("{model}","")),tag+" sai cụm từ")
                 check(p.count("{n}")==int(number and "value" not in rule),tag+" sai tham số {n} trong "+p)
+                check(p.count("{model}")==int(op=="model_equivalent"),tag+" sai tham số {model} trong "+p)
                 alias=fold(p)
                 check(aliases.setdefault(alias,name)==name,tag+" trùng cụm từ "+p)
             cat["rules"].append({**rule,"id":name,"fields":fields})

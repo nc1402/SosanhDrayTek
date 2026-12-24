@@ -63,7 +63,7 @@ function renderHints() {
 
   const q=norm(state.q)
   if(!cmd&&q.length>=2&&query.unknown.length) {
-    let suggested=cat.rules.flatMap(r=>r.phrases).filter(p=>!p.includes('{n}')&&norm(p).startsWith(q))
+    let suggested=cat.rules.flatMap(r=>r.phrases).filter(p=>!p.includes('{n}')&&!p.includes('{model}')&&norm(p).startsWith(q))
     if(key==='router'&&['ids','ips','ids/ips'].includes(q)){
       suggested=['Suricata','IDS/IPS license','IDS/IPS sắp có']
       out='<strong>Bạn muốn xem mục nào?</strong>'
@@ -85,6 +85,7 @@ function render(){
   visible=cat.models.filter(m=>(state.disc||!m.disc||query.exactModel||state.sel.has(m.id))&&query.test(m)&&fits(m,applied))
   if(state.sort==='name')visible.sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true}))
   else if(state.sort)visible.sort((a,b)=>(b.stats[state.sort]??-1)-(a.stats[state.sort]??-1))
+  else if(query.rank)visible.sort((a,b)=>query.rank(a)-query.rank(b))
   if(state.cmd)visible.sort((a,b)=>Number(state.sel.has(b.id))-Number(state.sel.has(a.id)))
   $('clear').hidden=!state.q
   $('summary').innerHTML=`${visible.length} thiết bị <small>/ ${cat.models.length} model</small>`

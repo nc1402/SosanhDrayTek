@@ -33,6 +33,8 @@ class Catalog(unittest.TestCase):
         data=load(read)
         text=read("AIsearch.md")
         for s in [text.replace("version: 1","version: 1\nversion: 1",1),
-                  text.replace("row: ","row: missing-",1),text.replace("op: ","op: unknown-",1)]:
+                  text.replace("row: ","row: missing-",1),text.replace("op: ","op: unknown-",1),
+                  text.replace("tương đương {model}","tương đương {n}",1),
+                  text.replace('["Khả năng chịu tải tốt nhất (Tổng)", "CPU", "RAM"]','["CPU", "RAM"]',1)]:
             with self.assertRaises(ValueError):
                 attach_rules(s,copy.deepcopy(data))

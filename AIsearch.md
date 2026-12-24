@@ -1,6 +1,6 @@
 # Quy tắc tìm kiếm thiết bị DrayTek
 
-**Phiên bản 1.0 · 18/12/2026**  
+**Phiên bản 1.1 · 24/12/2026**  
 Dùng cho trang so sánh trên GitHub Pages. File này giúp chuyển lời khách nhập thành điều kiện lọc. Mọi thông số và trạng thái sản phẩm đều do ba bảng TSV cung cấp.
 
 ## Cách thêm một cách gọi mới
@@ -12,6 +12,8 @@ Ví dụ, để khách gõ “gắn trần” cũng tìm được loại “Ốp
 - `phrases` là các cách nói tương đương. Bộ tìm kiếm chuẩn hóa dấu tiếng Việt, chữ hoa và khoảng trắng. Giữ dấu cộng trong SFP+, PoE+ và PoE++. Ưu tiên cụm dài và đúng ngữ cảnh.
 - `{n}` là số người dùng nhập, chấp nhận số thập phân với dấu chấm hoặc phẩy. Đơn vị quy định trong từng quy tắc. Không tự nâng lên mốc gần nhất. Các điều kiện trong một câu phải cùng đúng, trừ khi người dùng chọn “hoặc”.
 - `has` yêu cầu một giá trị hiện có, `contains` tìm một phần trong giá trị. `yes` chỉ khớp giá trị xác nhận hỗ trợ. `equals` so với nội dung ô sau chuẩn hóa. `min` so ngưỡng tối thiểu. `sum_min` cộng các dòng cổng tách biệt rồi so ngưỡng. `range_min` dùng cận dưới khi có khoảng. `rate_min` đổi Gbps sang Mbps theo hệ số 1.000. `status` lọc theo trạng thái cụ thể.
+- `{model}` là mã Router tham chiếu, ví dụ 2927, V2927, Vigor2927 hoặc 2925 Series. Chỉ dùng với `model_equivalent`. Ưu tiên model đúng mã rồi mới xét mã rút gọn khớp duy nhất; không tự chọn nếu trùng hoặc không nhận ra.
+- `model_equivalent` chỉ áp dụng cho Router, dùng đúng ba dòng theo thứ tự tải, CPU, RAM. Loại chính model tham chiếu. Lấy cận dưới của khoảng tải. Nhận model có tải bằng hoặc cao hơn; nếu tải thấp hơn, chỉ nhận khi số nhân CPU, xung nhịp CPU và dung lượng RAM đều không giảm và ít nhất một thông số tăng. CPU được đánh giá sơ bộ theo số nhân và xung nhịp (MHz); RAM chuẩn hóa về MB (1 GB = 1024 MB). Không suy diễn thông số thiếu/không hợp lệ hoặc hiệu năng thực tế giữa các kiến trúc CPU. Nhóm tải thấp hơn chỉ là phương án phần cứng cần cân nhắc, không bảo đảm thay thế ở tải tối đa. Ưu tiên nhóm tải đạt trước nhóm cần cân nhắc khi dùng thứ tự mặc định; model ngừng sản xuất vẫn theo bộ lọc hiện có. Các điều kiện khác vẫn áp dụng đồng thời (ví dụ cổng WAN, VPN, Wi-Fi, PPPoE); đạt tải không đồng nghĩa thay thế được mọi cổng và tính năng của model cũ.
 - Ô trống là chưa có dữ liệu. Dấu gạch ngang không đủ căn cứ để kết luận có hỗ trợ. `Coming soon` là sắp có. Cả ba trường hợp đều không đạt yêu cầu “có”. Riêng khi cộng số cổng theo quy ước bảng Switch, dấu gạch ngang tính là 0, ô trống vẫn là chưa rõ.
 - Chỉ khối YAML phía dưới được đọc. Văn bản giải thích, đề xuất và tên model trong tài liệu không tham gia xếp hạng. Không viết mã thực thi, biểu thức chính quy, thông số riêng của model hay danh sách model ưu tiên.
 
@@ -20,6 +22,10 @@ Ví dụ, để khách gõ “gắn trần” cũng tìm được loại “Ốp
 ```yaml
 version: 1
 router:
+  equivalent:
+    rows: ["Khả năng chịu tải tốt nhất (Tổng)", "CPU", "RAM"]
+    op: model_equivalent
+    phrases: ["tương đương {model}", "tương đương với {model}", "thay thế {model}", "thay thế cho {model}", "thay cho {model}", "thay {model}", "nâng cấp từ {model}", "nâng cấp {model}", "đổi từ {model}", "tương tự {model}", "có thể thay thế {model}", "có thể thay {model}", "có thể thay cho {model}", "model thay thế {model}", "model tương đương {model}", "router thay thế {model}", "router tương đương {model}", "thay thế model {model}", "tương đương model {model}", "thay thế router {model}", "tương đương router {model}"]
   users:
     row: "Khả năng chịu tải tốt nhất (Tổng)"
     op: range_min
@@ -454,6 +460,9 @@ Khi tìm “IDS/IPS”, cần phân biệt sản phẩm có dòng Suricata và t
 
 | Câu khách nhập | Điều kiện phải nhận ra | Lỗi cần tránh |
 |---|---|---|
+| tương đương 2927 / thay thế 2927 | equivalent: tải ≥ tải V2927 hoặc tải thấp hơn với phần cứng mạnh hơn theo quy tắc trên | Trả lại chính V2927 hoặc khẳng định tải thấp hơn vẫn chịu đủ tải |
+| thay thế Vigor2927 có 2 WAN | equivalent và tối thiểu 2 WAN | Bỏ qua điều kiện WAN |
+| thay thế 999999 | Không tìm thấy model tham chiếu | Trả toàn bộ model |
 | 120 user PPPoE 2 Gbps | users ≥ 120 và pppoe_g ≥ 2 Gbps | Nâng lên 150 user hoặc đọc tốc độ cổng LAN |
 | 16 kênh VPN EasyVPN | vpn_channels ≥ 16 và easyvpn | Đồng nhất tổng kênh VPN với số kênh riêng của từng giao thức |
 | IDS/IPS license | ids_license | Tính cả Coming soon hoặc lấy giá trị từ dòng Suricata |

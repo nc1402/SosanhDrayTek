@@ -12,7 +12,7 @@ const paths={
 }
 export const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 export const settings={
- router:{name:'Router',title:'Thông số Router',examples:['120 user PPPoE 2 Gbps','2 WAN WireGuard','So sánh 2962, 2963'],
+ router:{name:'Router',title:'Thông số Router',examples:['120 user PPPoE 2 Gbps','2 WAN WireGuard','Thay thế 2927','So sánh 2962, 2963'],
    basics:{users:'Số người dùng',mbps:'PPPoE (Mbps)',wan:'Số cổng WAN',lan:'Số cổng LAN',vpn:'Tổng số kênh VPN',sessions:'NAT sessions',wanG:'Tốc độ WAN (Gbps)',lanG:'Tốc độ LAN (Gbps)'}},
  ap:{name:'Access Point',title:'Thông số Access Point',examples:['WiFi 6 gắn trần','MLO','So sánh 962C, 1062C'],
    basics:{c5:'Số client 5 GHz',c24:'Số client 2.4 GHz',wifi:'Tốc độ tối đa (Mbps)'}},
@@ -42,8 +42,9 @@ export function card(cat,m,sel,query){
     specs=[['Cổng 1G / 2.5G',`${v('1GbE')||'?'} / ${v('2.5GbE')||'?'}`],['Cổng SFP+ 10G',v('SFP+ (10GbE)')],['Cổng PoE',s.poe]]
     tags=[available(m.get('PoE++('))&&'PoE++',available(m.get('PoE+('))&&'PoE+',available(v('Số VLAN'))&&'VLAN',available(v('Link Aggregation Group (LACP)'))&&'LACP',available(v('L3 Routing Table'))&&'L3 Routing']
   }
-  const fields=new Set(query.conditions.filter(c=>c.test?.(m)).flatMap(c=>c.fields||[]))
-  const reasons=[...fields].map(id=>{const r=cat.fields.get(id),value=m.field(id);return r.label+' · '+(value||'Chưa rõ')})
+  const matched=query.matchedConditions?.(m)??query.conditions.filter(c=>c.test?.(m))
+  const fields=new Set(matched.flatMap(c=>c.fields||[]))
+  const reasons=[...matched.map(c=>c.reason?.(m)).filter(Boolean),...[...fields].map(id=>{const r=cat.fields.get(id),value=m.field(id);return r.label+' · '+(value||'Chưa rõ')})]
   const id=esc(m.id),name=esc(m.name)
   return `<article class="card ${sel?'sel':''}">
     <div class="heading"><span class="sym">${icon(k)}</span><div><h3><button data-open="${id}">${name}</button></h3><small>${esc(sub)}${m.disc?' · <span class="discontinued">Ngừng SX</span>':''}</small></div></div>

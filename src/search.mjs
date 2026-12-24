@@ -1,9 +1,10 @@
 import {available,positive,negative,numeric,norm,core} from './catalog.mjs'
 const esc=s=>s.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')
-const phrase=s=>esc(norm(s)).replace(/(\\\{n\\\}) /g,'$1\\s*').replace('\\{n\\}','(\\d+(?:[.,]\\d+)?)').replace(/ /g,'\\s+')
+const modelPattern='((?:draytek\\s+)?(?:vigor\\s*|v\\s*)?\\d+[a-z0-9]*(?:\\s+(?:series|plus))?)'
+const phrase=s=>esc(norm(s)).replace(/(\\\{n\\\}) /g,'$1\\s*').replace('\\{n\\}','(\\d+(?:[.,]\\d+)?)').replace('\\{model\\}',modelPattern).replace(/ /g,'\\s+')
 const boundary=pattern=>new RegExp('(?<![a-z0-9+.])(?:'+pattern+')(?![a-z0-9+]|\\.\\d)','g')
 const num=s=>Number(s.replace(',','.'))
-const stop=new Set('tim kiem cho toi muon can co va voi ho tro loai thiet bi mot nao hay dung de duoc la cua cac nhung mua giup mang bo phat tu it nhat router draytek switch vigorswitch ap vigorap vigor sw access point for with and'.split(' '))
+const stop=new Set('tim kiem cho toi muon can co va voi ho tro loai thiet bi mot nao hay dung de duoc la cua cac nhung mua giup mang bo phat tu it nhat model router draytek switch vigorswitch ap vigorap vigor sw access point for with and'.split(' '))
 function ruleTest(rule,n) {
   const min=n??rule.value
   return m=>{
@@ -40,6 +41,50 @@ function exactCode(cat,text) {
   if(exact.length)return exact
   return cat.models.filter(m=>m.core.includes(c))
 }
+// Compare only the CPU specifications actually stated in TSV, not architecture
+// performance. Reject implausible clocks (e.g. an erroneous 450GHz) rather than
+// silently converting the source value. RAM is capacity, not memory throughput.
+function cpuSpec(value) {
+  if(!available(value))return null
+  const s=norm(value)
+  const named=s.match(/\b(single|dual|quad|hexa|octa|deca)[ -]*cores?\b/)
+  const count=s.match(/\b(\d+)[ -]*cores?\b/)
+  const cores=named?{single:1,dual:2,quad:4,hexa:6,octa:8,deca:10}[named[1]]:Number(count?.[1])
+  const clock=s.match(/\b(\d+(?:[.,]\d+)?)\s*(mhz|ghz)\b/)
+  const mhz=clock?num(clock[1])*(clock[2]==='ghz'?1000:1):NaN
+  return Number.isInteger(cores)&&cores>0&&mhz>0&&mhz<=10000?{cores,mhz}:null
+}
+function ramMB(value) {
+  if(!available(value))return null
+  const m=norm(value).match(/^(\d+(?:[.,]\d+)?)\s*(g(?:i?b)?|m(?:i?b)?)(?:\s|$)/)
+  const size=m?num(m[1])*(m[2][0]==='g'?1024:1):NaN
+  return Number.isFinite(size)&&size>0?size:null
+}
+function equivalentRule(cat,rule,modelCode) {
+  const matches=exactCode(cat,modelCode.replace(/^draytek\s+/,''))
+  const fields=rule.fields
+  const target=matches.length===1?matches[0]:null
+  const targetLoad=target?numeric(target.field(fields[0])):null
+  if(!target||targetLoad===null||targetLoad<=0){
+    const label=matches.length>1?'Cần chọn rõ model: '+modelCode:!target?'Không tìm thấy model: '+modelCode:'Chưa có dữ liệu tải của '+target.name
+    return {label,test:()=>false,id:rule.id}
+  }
+  const refCPU=cpuSpec(target.field(fields[1])),refRAM=ramMB(target.field(fields[2]))
+  const tier=m=>{
+    if(m.id===target.id)return Infinity
+    const load=numeric(m.field(fields[0]))
+    if(load===null||load<=0)return Infinity
+    if(load>=targetLoad)return 0
+    const cpu=cpuSpec(m.field(fields[1])),ram=ramMB(m.field(fields[2]))
+    if(!cpu||!refCPU||ram===null||refRAM===null)return Infinity
+    const all=[cpu.cores,cpu.mhz,ram],ref=[refCPU.cores,refCPU.mhz,refRAM]
+    return all.every((v,i)=>v>=ref[i])&&all.some((v,i)=>v>ref[i])?1:Infinity
+  }
+  return {id:rule.id,fields,label:'Thay thế '+target.name+' · tải ≥ '+targetLoad+' hoặc CPU/RAM mạnh hơn (cân nhắc)',
+    test:m=>Number.isFinite(tier(m)),rank:tier,
+    reason:m=>tier(m)===0?'Đạt tải tham chiếu '+target.name+' (≥ '+targetLoad+')':
+      'Cần cân nhắc: tải công bố thấp hơn '+target.name+'; số nhân/xung nhịp CPU và RAM không giảm, ít nhất một thông số tăng. Kiểm tra tải thực tế.'}
+}
 export function compareQuery(cat,raw) {
   const cmd=norm(raw).match(/^(?:so\s*sanh|compare|cmp)\b\s*[:\-]?\s*(.*)$/)
   if(!cmd)return null
@@ -64,6 +109,7 @@ export function compile(cat) {
   for(const rule of cat.rules){
     for(const p of rule.phrases){
       add(phrase(p),match=>{
+        if(rule.op==='model_equivalent')return equivalentRule(cat,rule,match[1])
         const n=match[1]?num(match[1]):undefined
         return {label:ruleTitle(rule,n),test:ruleTest(rule,n),fields:rule.fields,id:rule.id}
       },3)
@@ -174,5 +220,9 @@ export function search(cat,q,patterns) {
   const exactModel=parts.some(x=>x.exactModel)
   const unknown=parts.flatMap(x=>x.unknown)
   const conditions=parts.length>1 ? parts.map((x,i)=>({label:(i?'Hoặc · ':'')+x.conditions.map(f=>f.label).join(' + ')})) : parts[0]?.conditions||[]
-  return {conditions,unknown,exactModel,test:m=>!parts.length||parts.some(x=>x.test(m))}
+  const hasRanking=parts.some(p=>p.conditions.some(c=>c.rank))
+  const matching=m=>parts.filter(p=>p.test(m))
+  return {conditions,unknown,exactModel,test:m=>!parts.length||parts.some(x=>x.test(m)),
+    matchedConditions:m=>matching(m).flatMap(p=>p.conditions),
+    rank:hasRanking?m=>Math.min(...matching(m).map(p=>Math.max(0,...p.conditions.filter(c=>c.rank).map(c=>c.rank(m))))):null}
 }
