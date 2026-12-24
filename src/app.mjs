@@ -1,12 +1,12 @@
 import {prepare,exportData,norm,core} from './catalog.mjs'
-import {compile,search,compareQuery} from './search.mjs'
+import {compile,search,compareQuery,closestReplacements} from './search.mjs'
 import {icon,settings,esc,opts,filters,filterHTML,card,fits,filterValueLabel,tableHTML,notes} from './ui.mjs'
 import {buildPdf,buildXlsx} from './export.mjs'
 
 const $=id=>document.getElementById(id)
 const dialog=$('modal')
 const keys=Object.keys(settings)
-const initial=()=>({q:'',sel:new Set(),filters:new Map(),openGroups:new Set(),sort:'',disc:false,cmd:null})
+const initial=()=>({q:'',sel:new Set(),filters:new Map(),openGroups:new Set(),sort:'',disc:false,cmd:null,replacementKey:null,replacementManual:false})
 const states=Object.fromEntries(keys.map(k=>[k,initial()]))
 let key,cat,state,all,version,visible=[],pending=null,stale=false,detail=null
 let only=false,hide=false,timer,query,changed=false
@@ -57,6 +57,8 @@ function renderHints() {
   }else if(query.conditions.length){
     out='<strong>Đã hiểu</strong>'+query.conditions.map((x,i)=>x.a!=null&&x.a>=0?`<button class="token" title="Bỏ điều kiện" data-remove="${i}">${esc(x.label)} ×</button>`:`<span class="token">${esc(x.label)}</span>`).join('')
     if(query.unknown.length)out+=`<span class="problem">Chưa nhận diện được “${esc(query.unknown.join(' '))}”</span>`
+    if(query.reference&&state.sel.size>=2)out+='<button class="quick-compare" data-act="compare">So sánh ngay '+state.sel.size+' thiết bị</button>'
+    if(query.reference&&visible.length===1)out+='<span class="problem">Chưa có model thay thế phù hợp.</span>'
   }else{
     out='Thử tìm '+settings[key].examples.map(q=>`<button data-search="${esc(q)}">${esc(q)}</button>`).join('')
   }
@@ -81,11 +83,26 @@ function renderBar(){
 }
 function render(){
   query=search(cat,state.cmd?'':state.q,cat.patterns)
+  const reference=query.reference
+  const replacementKey=reference?norm(state.q):null
+  if(state.replacementKey!==replacementKey){
+    state.replacementKey=replacementKey
+    state.replacementManual=false
+  }
+  const autoPick=!!reference&&!state.replacementManual
+  // Automatic choices follow the current filters until the customer edits any
+  // checkbox. Old selections must not accidentally admit discontinued options.
+  if(autoPick)state.sel=new Set()
   const applied=[...state.filters].map(([id,v])=>[cat.filterMap.get(id),v]).filter(([f])=>f)
-  visible=cat.models.filter(m=>(state.disc||!m.disc||query.exactModel||state.sel.has(m.id))&&query.test(m)&&fits(m,applied))
+  visible=cat.models.filter(m=>m.id===reference?.id||((state.disc||!m.disc||query.exactModel||state.sel.has(m.id))&&query.test(m)&&fits(m,applied)))
+  const closest=reference?closestReplacements(query,visible):[]
+  if(autoPick)state.sel=new Set([reference.id,...closest.slice(0,3).map(m=>m.id)])
+  $('sort').options[0].textContent=reference?'Theo độ tiệm cận':'Theo bảng gốc'
   if(state.sort==='name')visible.sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true}))
   else if(state.sort)visible.sort((a,b)=>(b.stats[state.sort]??-1)-(a.stats[state.sort]??-1))
+  else if(reference)visible=[reference,...closest]
   else if(query.rank)visible.sort((a,b)=>query.rank(a)-query.rank(b))
+  if(reference)visible.sort((a,b)=>Number(b.id===reference.id)-Number(a.id===reference.id))
   if(state.cmd)visible.sort((a,b)=>Number(state.sel.has(b.id))-Number(state.sel.has(a.id)))
   $('clear').hidden=!state.q
   $('summary').innerHTML=`${visible.length} thiết bị <small>/ ${cat.models.length} model</small>`
@@ -125,7 +142,9 @@ function choose(id,yes) {
     else message(msg)
     return false
   }
-  if(yes)state.sel.add(id)
+  if(query.reference)state.replacementManual=true
+  if(yes&&id===query.reference?.id)state.sel=new Set([id,...state.sel])
+  else if(yes)state.sel.add(id)
   else state.sel.delete(id)
   render()
   return true
@@ -186,7 +205,7 @@ function trigger(action){
     case 'dismiss': drawer(false);break
     case 'resetFilters':state.filters.clear();state.openGroups.clear();state.disc=false;$('disc').checked=false;$('filters').innerHTML=filterHTML(cat.sets,state);render();break
     case 'reset':trigger('resetFilters');input('');break
-    case 'unselect':state.sel.clear();if(state.cmd)input('');else render();break
+    case 'unselect':state.sel.clear();if(query.reference)state.replacementManual=true;if(state.cmd)input('');else render();break
     case 'compare':showModal();break
     case 'prev':case 'next':{
       const i=visible.findIndex(m=>m.id===detail)

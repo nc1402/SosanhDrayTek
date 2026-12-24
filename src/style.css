@@ -14,6 +14,9 @@ nav{align-self:stretch;gap:8px}nav a{position:relative;justify-content:center;ga
 #go{padding:11px 26px;font-size:15px}#hints{font-size:13px;color:var(--dim);gap:7px;flex-wrap:wrap;padding-top:11px;min-height:40px}
 #hints button,#chips button,.token{border-radius:7px;border:1px solid #dae4ef;background:white;color:#415d7c;padding:5px 10px;font-size:13px;font-weight:500;text-align:left}#hints button:hover,#chips button:hover{background:#f5faff;border-color:#a6c7f3;color:var(--blue)}
 #hints .token{color:#174e99;border-color:#cde1fb;background:#e7f1ff}.problem{color:#985208}
+#hints .quick-compare{background:var(--blue);border-color:var(--blue);color:white;font-weight:650}
+#hints .quick-compare:hover{background:#104eaa;color:white}
+.reference-label{color:#1556a8;font-weight:700}
 .layout{display:grid;grid-template-columns:264px minmax(0,1fr);gap:24px;align-items:start}
 #filters,.card,.empty{border:1px solid var(--line);background:white;border-radius:14px;box-shadow:0 2px 4px #11315304}
 #filters{max-height:calc(100dvh - 30px);overflow:auto;position:sticky;top:14px;scrollbar-width:thin;scrollbar-color:#d5dfef transparent;font-size:14px}

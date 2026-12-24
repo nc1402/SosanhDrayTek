@@ -42,12 +42,13 @@ export function card(cat,m,sel,query){
     specs=[['Cổng 1G / 2.5G',`${v('1GbE')||'?'} / ${v('2.5GbE')||'?'}`],['Cổng SFP+ 10G',v('SFP+ (10GbE)')],['Cổng PoE',s.poe]]
     tags=[available(m.get('PoE++('))&&'PoE++',available(m.get('PoE+('))&&'PoE+',available(v('Số VLAN'))&&'VLAN',available(v('Link Aggregation Group (LACP)'))&&'LACP',available(v('L3 Routing Table'))&&'L3 Routing']
   }
-  const matched=query.matchedConditions?.(m)??query.conditions.filter(c=>c.test?.(m))
-  const fields=new Set(matched.flatMap(c=>c.fields||[]))
+  const reference=query.reference?.id===m.id
+  const matched=reference?[]:query.matchedConditions?.(m)??query.conditions.filter(c=>c.test?.(m))
+  const fields=new Set(reference?query.referenceFields:matched.flatMap(c=>c.fields||[]))
   const reasons=[...matched.map(c=>c.reason?.(m)).filter(Boolean),...[...fields].map(id=>{const r=cat.fields.get(id),value=m.field(id);return r.label+' · '+(value||'Chưa rõ')})]
   const id=esc(m.id),name=esc(m.name)
   return `<article class="card ${sel?'sel':''}">
-    <div class="heading"><span class="sym">${icon(k)}</span><div><h3><button data-open="${id}">${name}</button></h3><small>${esc(sub)}${m.disc?' · <span class="discontinued">Ngừng SX</span>':''}</small></div></div>
+    <div class="heading"><span class="sym">${icon(k)}</span><div><h3><button data-open="${id}">${name}</button></h3><small>${reference?'<span class="reference-label">Model gốc</span> · ':''}${esc(sub)}${m.disc?' · <span class="discontinued">Ngừng SX</span>':''}</small></div></div>
     <div class="metrics">${metrics.map(([l,t])=>`<div><small>${l}</small><b>${esc(t??'—')||'—'}</b></div>`).join('')}</div>
     <div class="spec">${specs.map(([l,t])=>`<div class="between"><span>${l}</span><b>${esc(t??'—')||'—'}</b></div>`).join('')}</div>
     ${reasons.length?`<div class="why">${reasons.map(esc).join('<br>')}</div>`:`<div class="tags">${tags.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`}
