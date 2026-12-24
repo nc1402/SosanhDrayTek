@@ -21,7 +21,7 @@ Chỉnh trực tiếp một hoặc nhiều file ở thư mục gốc. Giữ nguy
 ## Kiểm tra nhanh sau khi sửa
 
 - Tìm đích danh model vừa sửa, so sánh với model bên cạnh và đối chiếu một dòng đã thay đổi.
-- Với Router, thử `tương đương 2927` hoặc `thay thế Vigor2927 có 2 WAN`. Kết quả tải thấp hơn chỉ được gợi ý nếu cấu hình CPU/RAM mạnh hơn theo quy tắc và cần đánh giá lại tải thực tế.
+- Với Router, thử `tương đương 2927` hoặc `thay thế Vigor2927 có 2 WAN`. Kết quả tải thấp hơn chỉ được gợi ý nếu cấu hình CPU/RAM mạnh hơn theo quy tắc và cần đánh giá lại tải thực tế. Nếu model tham chiếu có Wi-Fi, chỉ tìm các model có Wi-Fi tích hợp cùng thế hệ hoặc mới hơn; thử `thay thế 2915ac` và `thay thế 1100ax`.
 - Thử `120 user PPPoE 2 Gbps`, `MLO`, `24 port PoE 400W` và `so sánh 2962, 2963` ở đúng tab.
 - Kiểm tra ngày và mã dữ liệu trong bảng chi tiết khi xuất Excel hoặc PDF. Ngày phát hành có thể khác ngày biên tập trong ô Ver của bảng Router.
 - Kiểm tra kỹ dòng mô tả cổng dùng chung khi bổ sung sản phẩm mới. Dùng cụm `tối đa 3 WAN` hoặc `tối đa 5 port LAN` khi cổng có thể đổi chức năng. Bộ lọc số cổng WAN chỉ tính cổng vật lý. Ví dụ, `2 WAN 2.5G` yêu cầu tối thiểu hai WAN và ít nhất một cổng WAN đạt 2.5 Gbps. Phép lọc tổng số cổng PoE giả định hai dòng PoE+ và PoE++ là hai nhóm không trùng nhau.
