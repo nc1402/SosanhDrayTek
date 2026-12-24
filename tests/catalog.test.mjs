@@ -24,7 +24,7 @@ for(const k of Object.keys(raw)) {
     assert.ok(filterHTML(filters(c),{filters:new Map()}).includes('Bộ lọc'))
     for(const rule of c.rules) {
       for(const phrase of rule.phrases){
-        const q=phrase.replace('{n}','24')
+        const q=phrase.replace('{n}','24').replace('{model}',c.models[0].name)
         const result=search(c,q,patterns)
         assert.ok(result.conditions.some(x=>x.id===rule.id),'Không nhận diện '+q)
         c.models.filter(result.test)
@@ -61,4 +61,36 @@ test('Numeric threshold, exact model, availability and new columns',()=>{
   assert.deepEqual(compareQuery(c,'so sánh 2136, 2963').chosen,['v2136','v2963'])
   cat.rows[1].vals[3]='Có'
   assert.deepEqual(run('MLO'),['v2963','v1234'])
+})
+
+test('Router equivalence: load first, lower load needs no weaker CPU/RAM and one improvement',()=>{
+  const names=['V2927','V2927Fax','V2136','V2136ax','V1100ax','V2928','V1000','V1001','V1002','V1003','V1004','V1005','V1006','V1007','V1008','V1009']
+  const cat={models:names.map(name=>({name,id:name.toLowerCase()})),rows:[
+    {id:'load',label:'Khả năng chịu tải tốt nhất (Tổng)',vals:['150','150','120','120','120','200','120','120','120','120','120','120','','120','120','150 ~ 300']},
+    {id:'cpu',label:'CPU',vals:['Intel, Dual Core, 800MHz','', 'ARM A53 Dual Core, 1GHz','ARM A53 Dual Core, 1000MHz','ARM A53 Dual Core, 800MHz','','Dual Core, 800MHz','Dual Core, 700MHz','Single Core, 1GHz','Dual Core, 1GHz','','ARM A11 Dual Core, 450GHz','Quad Core, 1GHz','Dual Core, 800MHz','Dual Core, 1GHz','']},
+    {id:'ram',label:'RAM',vals:['256M DDR3','','512M DDR4','256MB DDR3','512M DDR4','','256M','2G','2G','128M','2G','2G','2G','0.25GB','', '']},
+    {id:'vpn',label:'WireGuard',vals:names.map(n=>n==='V2136'?'✓':'-')}
+  ],rules:[
+    {id:'equivalent',op:'model_equivalent',fields:['load','cpu','ram'],phrases:['tương đương {model}','thay thế {model}','thay cho {model}']},
+    {id:'wg',op:'yes',fields:['vpn'],row:'WireGuard',phrases:['wireguard']}
+  ]}
+  const c=prepare(cat,'router'),patterns=compile(c)
+  const run=q=>{
+    const r=search(c,q,patterns)
+    return c.models.filter(r.test).sort((a,b)=>r.rank?.(a)-r.rank?.(b)).map(m=>m.name)
+  }
+  const expected=['V2927Fax','V2928','V1009','V2136','V2136ax','V1100ax']
+  assert.deepEqual(run('tương đương 2927'),expected)
+  assert.deepEqual(run('THAY THE Vigor 2927'),expected)
+  assert.deepEqual(run('thay cho DrayTek V2927'),expected)
+  assert.deepEqual(run('thay thế 2927 WireGuard'),['V2136'])
+  assert.deepEqual(run('thay thế 999999'),[])
+  assert.deepEqual(run('thay thế 213'),[]) // ambiguous partial reference
+  assert.deepEqual(run('thay thế 1006'),[]) // reference load missing
+  assert.deepEqual(run('2927'),['V2927']) // ordinary exact-model search unchanged
+  const r=search(c,'thay thế 2927',patterns)
+  assert.equal(r.rank(c.models[1]),0)
+  assert.equal(r.rank(c.models[2]),1)
+  assert.match(card(c,c.models[2],false,r),/Cần cân nhắc/)
+  assert.match(card(c,c.models[1],false,r),/Đạt tải tham chiếu/)
 })
