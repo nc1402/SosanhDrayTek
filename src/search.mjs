@@ -79,10 +79,10 @@ function equivalentRule(cat,rule,modelCode) {
   const targetLoad=target?numeric(target.field(fields[0])):null
   if(!target||targetLoad===null||targetLoad<=0){
     const label=matches.length>1?'Cần chọn rõ model: '+modelCode:!target?'Không tìm thấy model: '+modelCode:'Chưa có dữ liệu tải của '+target.name
-    return {label,test:()=>false,id:rule.id}
+    return {label,test:()=>false,id:rule.id,reference:target,referenceFields:fields}
   }
   const refWifi=wifiGeneration(target.field(fields[3]))
-  if(refWifi===null)return {label:'Chưa rõ Wi-Fi tích hợp hoặc chuẩn Wi-Fi của '+target.name,test:()=>false,id:rule.id}
+  if(refWifi===null)return {label:'Chưa rõ Wi-Fi tích hợp hoặc chuẩn Wi-Fi của '+target.name,test:()=>false,id:rule.id,reference:target,referenceFields:fields}
   const wifiRequired=refWifi>0
   const wifiOf=m=>wifiGeneration(m.field(fields[3]))
   const wifiLabel=wifiRequired?' · Wi-Fi từ '+wifiNames[refWifi]+' trở lên':''
@@ -98,7 +98,7 @@ function equivalentRule(cat,rule,modelCode) {
     const all=[cpu.cores,cpu.mhz,ram],ref=[refCPU.cores,refCPU.mhz,refRAM]
     return all.every((v,i)=>v>=ref[i])&&all.some((v,i)=>v>ref[i])?1:Infinity
   }
-  return {id:rule.id,fields:wifiRequired?fields:fields.slice(0,3),label:'Thay thế '+target.name+' · tải ≥ '+targetLoad+' hoặc CPU/RAM mạnh hơn (cân nhắc)'+wifiLabel,
+  return {id:rule.id,reference:target,referenceFields:fields,fields:wifiRequired?fields:fields.slice(0,3),label:'Thay thế '+target.name+' · tải ≥ '+targetLoad+' hoặc CPU/RAM mạnh hơn (cân nhắc)'+wifiLabel,
     test:m=>Number.isFinite(tier(m)),rank:tier,
     reason:m=>(tier(m)===0?'Đạt tải tham chiếu '+target.name+' (≥ '+targetLoad+')':
       'Cần cân nhắc: tải công bố thấp hơn '+target.name+'; số nhân/xung nhịp CPU và RAM không giảm, ít nhất một thông số tăng. Kiểm tra tải thực tế.')+
@@ -240,8 +240,24 @@ export function search(cat,q,patterns) {
   const unknown=parts.flatMap(x=>x.unknown)
   const conditions=parts.length>1 ? parts.map((x,i)=>({label:(i?'Hoặc · ':'')+x.conditions.map(f=>f.label).join(' + ')})) : parts[0]?.conditions||[]
   const hasRanking=parts.some(p=>p.conditions.some(c=>c.rank))
+  // A single reference in an AND query is suitable for an automatic comparison.
+  // An OR/multi-reference query has no single unambiguous comparison baseline.
+  const refs=parts.length===1?parts[0].conditions.filter(c=>c.reference):[]
+  const ref=refs.length&&refs.every(c=>c.reference.id===refs[0].reference.id)?refs[0]:null
   const matching=m=>parts.filter(p=>p.test(m))
-  return {conditions,unknown,exactModel,test:m=>!parts.length||parts.some(x=>x.test(m)),
+  return {conditions,unknown,exactModel,reference:ref?.reference??null,referenceFields:ref?.referenceFields??[],test:m=>!parts.length||parts.some(x=>x.test(m)),
     matchedConditions:m=>matching(m).flatMap(p=>p.conditions),
     rank:hasRanking?m=>Math.min(...matching(m).map(p=>Math.max(0,...p.conditions.filter(c=>c.rank).map(c=>c.rank(m))))):null}
+}
+// Rank only already-qualified candidates; a closer load never bypasses the
+// hardware/Wi-Fi/other query conditions. Missing secondary specs sort last.
+export function closestReplacements(query,candidates) {
+  const ref=query.reference,field=query.referenceFields?.[0]
+  if(!ref||!field)return []
+  const gap=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?Math.abs(a-b):Infinity
+  const load=numeric(ref.field(field))
+  const score=m=>[gap(numeric(m.field(field)),load),query.rank?.(m)??Infinity,
+    gap(m.stats.mbps,ref.stats.mbps),gap(m.stats.sessions,ref.stats.sessions)]
+  const order=(a,b)=>{const x=score(a),y=score(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]<y[i]?-1:1;return a.i-b.i}
+  return candidates.filter(m=>m.id!==ref.id&&query.test(m)).sort(order)
 }
