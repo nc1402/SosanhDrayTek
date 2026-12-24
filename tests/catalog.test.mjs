@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 import {numeric,portInfo,prepare,exportData} from '../src/catalog.mjs'
-import {compile,search,compareQuery} from '../src/search.mjs'
+import {compile,search,compareQuery,closestReplacements} from '../src/search.mjs'
 import {filters,filterHTML,card,tableHTML} from '../src/ui.mjs'
 import {buildXlsx} from '../src/export.mjs'
 const version=JSON.parse(fs.readFileSync('dist/version.json'))
@@ -118,4 +118,39 @@ test('Router replacement preserves integrated Wi-Fi generation without restricti
   assert.match(card(c,c.models[2],false,r),/Wi-Fi AX \(Wi-Fi 6\) đạt yêu cầu/)
   assert.equal(r.rank(c.models[7]),1) // Wi-Fi AX plus upgraded hardware still qualifies at lower load
   assert.equal(r.test(c.models[11]),false) // suffix AX does not override TSV saying no Wi-Fi
+})
+
+test('Replacement baseline is distinct from candidates; nearest eligible loads are ranked for comparison',()=>{
+  const names=['V2000ac','V2001ax','V2002ax','V2003ax','V2004ax','V2005ax','V2006','V2007ax','V2008ax']
+  const cat={models:names.map((name,i)=>({name,id:name.toLowerCase(),disc:i===0||i===7})),rows:[
+    {id:'load',label:'Khả năng chịu tải tốt nhất (Tổng)',vals:['100','150','90','110','100','110','100','100','130']},
+    {id:'cpu',label:'CPU',vals:names.map(n=>n==='V2002ax'?'Quad Core, 1GHz':'Dual Core, 800MHz')},
+    {id:'ram',label:'RAM',vals:names.map(n=>n==='V2002ax'?'512M':'256M')},
+    {id:'wifi',label:'Wi-Fi tích hợp',vals:['AC','AX','AX','AX','AX','AX','-','AX','AX']},
+    {id:'pppoe',label:'PPPoE',vals:['900 Mbps','2 Gbps','900 Mbps','2 Gbps','950 Mbps','900 Mbps','900 Mbps','900 Mbps','900 Mbps']},
+    {id:'vpn',label:'WireGuard',vals:names.map(n=>n==='V2001ax'?'✓':'-')}
+  ],rules:[
+    {id:'equivalent',op:'model_equivalent',fields:['load','cpu','ram','wifi'],phrases:['thay thế {model}']},
+    {id:'wg',op:'yes',fields:['vpn'],row:'WireGuard',phrases:['wireguard']}
+  ]}
+  const c=prepare(cat,'router'),patterns=compile(c)
+  const q=search(c,'thay thế 2000ac',patterns)
+  assert.equal(q.reference.name,'V2000ac')
+  assert.equal(q.reference.disc,true)
+  assert.equal(q.test(q.reference),false) // baseline is never misclassified as an alternative
+  const eligible=c.models.filter(m=>!m.disc&&q.test(m))
+  const nearest=closestReplacements(q,eligible)
+  assert.deepEqual(nearest.map(m=>m.name),['V2004ax','V2005ax','V2003ax','V2002ax','V2008ax','V2001ax'])
+  const chosen=[q.reference,...nearest.slice(0,3)]
+  assert.equal(chosen.length,4)
+  assert.deepEqual(chosen.map(m=>m.name),['V2000ac','V2004ax','V2005ax','V2003ax'])
+  assert.match(card(c,q.reference,true,q),/Model gốc/)
+  assert.match(card(c,q.reference,true,q),/Ngừng SX/)
+  assert.match(card(c,q.reference,true,q),/checked/)
+  const combined=search(c,'thay thế 2000ac WireGuard',patterns)
+  assert.equal(combined.reference.name,'V2000ac')
+  assert.deepEqual(closestReplacements(combined,eligible).map(m=>m.name),['V2001ax'])
+  assert.equal(search(c,'thay thế 2000ac hoặc 2004ax',patterns).reference,null)
+  assert.equal(search(c,'2000ac',patterns).reference,null)
+  assert.equal(search(c,'thay thế 999999',patterns).reference,null)
 })
