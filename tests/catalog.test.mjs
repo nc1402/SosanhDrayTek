@@ -69,9 +69,10 @@ test('Router equivalence: load first, lower load needs no weaker CPU/RAM and one
     {id:'load',label:'Khả năng chịu tải tốt nhất (Tổng)',vals:['150','150','120','120','120','200','120','120','120','120','120','120','','120','120','150 ~ 300']},
     {id:'cpu',label:'CPU',vals:['Intel, Dual Core, 800MHz','', 'ARM A53 Dual Core, 1GHz','ARM A53 Dual Core, 1000MHz','ARM A53 Dual Core, 800MHz','','Dual Core, 800MHz','Dual Core, 700MHz','Single Core, 1GHz','Dual Core, 1GHz','','ARM A11 Dual Core, 450GHz','Quad Core, 1GHz','Dual Core, 800MHz','Dual Core, 1GHz','']},
     {id:'ram',label:'RAM',vals:['256M DDR3','','512M DDR4','256MB DDR3','512M DDR4','','256M','2G','2G','128M','2G','2G','2G','0.25GB','', '']},
+    {id:'wifi',label:'Wi-Fi tích hợp',vals:names.map(()=>'-')},
     {id:'vpn',label:'WireGuard',vals:names.map(n=>n==='V2136'?'✓':'-')}
   ],rules:[
-    {id:'equivalent',op:'model_equivalent',fields:['load','cpu','ram'],phrases:['tương đương {model}','thay thế {model}','thay cho {model}']},
+    {id:'equivalent',op:'model_equivalent',fields:['load','cpu','ram','wifi'],phrases:['tương đương {model}','thay thế {model}','thay cho {model}']},
     {id:'wg',op:'yes',fields:['vpn'],row:'WireGuard',phrases:['wireguard']}
   ]}
   const c=prepare(cat,'router'),patterns=compile(c)
@@ -93,4 +94,28 @@ test('Router equivalence: load first, lower load needs no weaker CPU/RAM and one
   assert.equal(r.rank(c.models[2]),1)
   assert.match(card(c,c.models[2],false,r),/Cần cân nhắc/)
   assert.match(card(c,c.models[1],false,r),/Đạt tải tham chiếu/)
+})
+
+test('Router replacement preserves integrated Wi-Fi generation without restricting wired references',()=>{
+  const names=['V2000n','V2001ac','V2002ax','V2003be','V2004','V2005','V2006','V2007ax','V2008ac','V2009','V2010ac','V2011ax']
+  const cat={models:names.map(name=>({name,id:name.toLowerCase()})), rows:[
+    {id:'load',label:'Khả năng chịu tải tốt nhất (Tổng)',vals:['80','80','80','80','300','300','300','60','60','300','80','300']},
+    {id:'cpu',label:'CPU',vals:names.map(n=>n==='V2007ax'?'Quad Core, 1.2GHz':'Dual Core, 800MHz')},
+    {id:'ram',label:'RAM',vals:names.map(n=>n==='V2007ax'?'512M':'256M')},
+    {id:'wifi',label:'Wi-Fi tích hợp',vals:['2.4G N: 40','5GHz AC: 60 2.4G N: 40','5GHz AC/AX: 60 2.4G N: 40','802.11be','-','', 'Coming soon','Wi-Fi 6','802.11ac','Có','Wi-Fi 5','-']}
+  ],rules:[{id:'equivalent',op:'model_equivalent',fields:['load','cpu','ram','wifi'],phrases:['thay thế {model}','tương đương {model}']}]}
+  const c=prepare(cat,'router'),patterns=compile(c)
+  const run=q=>c.models.filter(search(c,q,patterns).test).map(m=>m.name)
+  assert.deepEqual(run('thay thế 2001ac'),['V2002ax','V2003be','V2007ax','V2010ac'])
+  assert.deepEqual(run('tương đương 2002ax'),['V2003be','V2007ax'])
+  assert.deepEqual(run('thay thế 2003be'),[])
+  assert.deepEqual(run('thay thế 2000n'),['V2001ac','V2002ax','V2003be','V2007ax','V2010ac'])
+  assert.deepEqual(run('thay thế 2004'),['V2005','V2006','V2007ax','V2009','V2011ax']) // explicitly no Wi-Fi: no Wi-Fi constraint
+  assert.deepEqual(run('thay thế 2005'),[]) // reference Wi-Fi unknown
+  assert.deepEqual(run('thay thế 2009'),[]) // Wi-Fi supported, generation unknown
+  const r=search(c,'thay thế 2001ac',patterns)
+  assert.match(r.conditions[0].label,/Wi-Fi từ AC/)
+  assert.match(card(c,c.models[2],false,r),/Wi-Fi AX \(Wi-Fi 6\) đạt yêu cầu/)
+  assert.equal(r.rank(c.models[7]),1) // Wi-Fi AX plus upgraded hardware still qualifies at lower load
+  assert.equal(r.test(c.models[11]),false) // suffix AX does not override TSV saying no Wi-Fi
 })
