@@ -1,6 +1,6 @@
 # Quy tắc tìm kiếm thiết bị DrayTek
 
-**Phiên bản 1.4 · 31/12/2026**  
+**Phiên bản 1.5 · 31/12/2026**  
 Dùng cho trang so sánh trên GitHub Pages. File này giúp chuyển lời khách nhập thành điều kiện lọc. Mọi thông số và trạng thái sản phẩm đều do ba bảng TSV cung cấp.
 
 ## Cách thêm một cách gọi mới
@@ -73,11 +73,11 @@ router:
     op: "yes"
     phrases: ["suricata"]
   ids_license:
-    row: "IDS/IPS (License)"
+    row: "IDS/IPS"
     op: "yes"
-    phrases: ["ids/ips license", "ids/ips có bản quyền"]
+    phrases: ["ids/ips", "ids ips", "ids", "ips"]
   ids_planned:
-    row: "IDS/IPS (License)"
+    row: "IDS/IPS"
     op: status
     value: "Coming soon"
     phrases: ["ids/ips sắp có", "ids/ips coming soon"]
@@ -464,7 +464,7 @@ sw:
 
 ## Kiểm tra mỗi khi bổ sung quy tắc
 
-Khi tìm “IDS/IPS”, cần phân biệt sản phẩm có dòng Suricata và tính năng IDS/IPS (License) dự kiến phát hành. DrayMCP và AI Gateway là hai điều kiện độc lập, chỉ khớp khi dòng tương ứng xác nhận đang hỗ trợ; không dùng cụm “AI” hoặc “gateway” đứng riêng để suy ra tính năng, không suy diễn tính năng này từ tính năng kia. Các ví dụ sau kiểm tra cách hiểu câu hỏi. Kết quả model thực tế được tính lại từ bản TSV đang dùng. Với Switch, tổng PoE chỉ cộng hai dòng khi xác nhận đây là các nhóm cổng riêng biệt. Cần xem lại quy ước này nếu nhà cung cấp đổi cách thống kê.
+Khi tìm “IDS/IPS”, sử dụng đúng dòng IDS/IPS, độc lập với dòng Suricata. Bảng TSV không còn phân loại IDS/IPS theo giấy phép; không suy ra yêu cầu giấy phép từ dòng này. DrayMCP và AI Gateway là hai điều kiện độc lập, chỉ khớp khi dòng tương ứng xác nhận đang hỗ trợ; không dùng cụm “AI” hoặc “gateway” đứng riêng để suy ra tính năng, không suy diễn tính năng này từ tính năng kia. Các ví dụ sau kiểm tra cách hiểu câu hỏi. Kết quả model thực tế được tính lại từ bản TSV đang dùng. Với Switch, tổng PoE chỉ cộng hai dòng khi xác nhận đây là các nhóm cổng riêng biệt. Cần xem lại quy ước này nếu nhà cung cấp đổi cách thống kê.
 
 | Câu khách nhập | Điều kiện phải nhận ra | Lỗi cần tránh |
 |---|---|---|
@@ -475,7 +475,8 @@ Khi tìm “IDS/IPS”, cần phân biệt sản phẩm có dòng Suricata và t
 | thay thế 999999 | Không tìm thấy model tham chiếu | Trả toàn bộ model |
 | 120 user PPPoE 2 Gbps | users ≥ 120 và pppoe_g ≥ 2 Gbps | Nâng lên 150 user hoặc đọc tốc độ cổng LAN |
 | 16 kênh VPN EasyVPN | vpn_channels ≥ 16 và easyvpn | Đồng nhất tổng kênh VPN với số kênh riêng của từng giao thức |
-| IDS/IPS license | ids_license | Tính cả Coming soon hoặc lấy giá trị từ dòng Suricata |
+| IDS/IPS / IPS | ids_license (dòng IDS/IPS) | Tính cả Coming soon, suy diễn giấy phép hoặc lấy giá trị từ dòng Suricata |
+| IDS/IPS sắp có | ids_planned | Tính cả model đã hỗ trợ |
 | DrayMCP / dray mcp / MCP | draymcp | Nhầm với AI Gateway hoặc tính cả Coming soon |
 | AI Gateway / ai-gateway / aigateway | ai_gateway | Nhầm với DrayMCP hoặc tính cả Coming soon |
 | Router có DrayMCP và AI Gateway | draymcp và ai_gateway | Chỉ cần có một trong hai tính năng |
