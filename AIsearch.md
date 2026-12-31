@@ -1,6 +1,6 @@
 # Quy tắc tìm kiếm thiết bị DrayTek
 
-**Phiên bản 1.3 · 24/12/2026**  
+**Phiên bản 1.4 · 31/12/2026**  
 Dùng cho trang so sánh trên GitHub Pages. File này giúp chuyển lời khách nhập thành điều kiện lọc. Mọi thông số và trạng thái sản phẩm đều do ba bảng TSV cung cấp.
 
 ## Cách thêm một cách gọi mới
@@ -60,6 +60,14 @@ router:
     row: "Onsite Controller (Free)"
     op: "yes"
     phrases: ["on-site controller", "onsite controller", "controller tại chỗ", "onsite"]
+  draymcp:
+    row: "DrayMCP"
+    op: "yes"
+    phrases: ["draymcp", "dray mcp", "dray-mcp", "mcp", "mcp server", "model context protocol"]
+  ai_gateway:
+    row: "AI Gateway"
+    op: "yes"
+    phrases: ["ai gateway", "ai-gateway", "aigateway", "gateway ai", "cổng kết nối ai"]
   suricata:
     row: "Suricata"
     op: "yes"
@@ -456,7 +464,7 @@ sw:
 
 ## Kiểm tra mỗi khi bổ sung quy tắc
 
-Khi tìm “IDS/IPS”, cần phân biệt sản phẩm có dòng Suricata và tính năng IDS/IPS (License) dự kiến phát hành. Các ví dụ sau kiểm tra cách hiểu câu hỏi. Kết quả model thực tế được tính lại từ bản TSV đang dùng. Với Switch, tổng PoE chỉ cộng hai dòng khi xác nhận đây là các nhóm cổng riêng biệt. Cần xem lại quy ước này nếu nhà cung cấp đổi cách thống kê.
+Khi tìm “IDS/IPS”, cần phân biệt sản phẩm có dòng Suricata và tính năng IDS/IPS (License) dự kiến phát hành. DrayMCP và AI Gateway là hai điều kiện độc lập, chỉ khớp khi dòng tương ứng xác nhận đang hỗ trợ; không dùng cụm “AI” hoặc “gateway” đứng riêng để suy ra tính năng, không suy diễn tính năng này từ tính năng kia. Các ví dụ sau kiểm tra cách hiểu câu hỏi. Kết quả model thực tế được tính lại từ bản TSV đang dùng. Với Switch, tổng PoE chỉ cộng hai dòng khi xác nhận đây là các nhóm cổng riêng biệt. Cần xem lại quy ước này nếu nhà cung cấp đổi cách thống kê.
 
 | Câu khách nhập | Điều kiện phải nhận ra | Lỗi cần tránh |
 |---|---|---|
@@ -468,6 +476,12 @@ Khi tìm “IDS/IPS”, cần phân biệt sản phẩm có dòng Suricata và t
 | 120 user PPPoE 2 Gbps | users ≥ 120 và pppoe_g ≥ 2 Gbps | Nâng lên 150 user hoặc đọc tốc độ cổng LAN |
 | 16 kênh VPN EasyVPN | vpn_channels ≥ 16 và easyvpn | Đồng nhất tổng kênh VPN với số kênh riêng của từng giao thức |
 | IDS/IPS license | ids_license | Tính cả Coming soon hoặc lấy giá trị từ dòng Suricata |
+| DrayMCP / dray mcp / MCP | draymcp | Nhầm với AI Gateway hoặc tính cả Coming soon |
+| AI Gateway / ai-gateway / aigateway | ai_gateway | Nhầm với DrayMCP hoặc tính cả Coming soon |
+| Router có DrayMCP và AI Gateway | draymcp và ai_gateway | Chỉ cần có một trong hai tính năng |
+| Router có DrayMCP hoặc AI Gateway | draymcp hoặc ai_gateway | Bắt buộc có cả hai tính năng |
+| 120 user AI Gateway | users ≥ 120 và ai_gateway | Bỏ qua tải hoặc lọc nhầm DrayMCP |
+| AI / gateway | Không nhận diện riêng là draymcp hay ai_gateway | Tự suy ra tính năng từ từ khóa quá chung |
 | MLO | mlo | Trả mọi AP có tiêu đề dòng MLO |
 | wifi 6 gan tran | wifi6 và ceiling | Dùng tên model thay cho giá trị tiêu chuẩn và kiểu lắp |
 | 24 port poe 400w | poe_ports ≥ 24 và poe_budget ≥ 400 | Lẫn tổng cổng mạng với cổng cấp nguồn |
