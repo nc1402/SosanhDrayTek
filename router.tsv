@@ -27,7 +27,7 @@
 	Policy Route SLA	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	-	✓	-	-
 	OSPF / BGP / RIP	-	BGP	-	-	-	✓	✓	BGP	✓	BGP	✓	-	✓	BGP	BGP	BGP	OSPF / BGP	OSPF / BGP	OSPF / BGP	✓	✓	✓	✓	✓
 	High Availability	✓	✓	-	-	-	✓	✓	✓	-	✓	✓	✓	✓	✓	✓	✓	-	-	-	-	✓	-	✓	✓
-	VRRP	-	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	-	-	-	-	✓	-	✓	✓
+	VRRP	-	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	-	-	-	✓	✓	-	✓	✓
 	FIREWALL & QUẢN LÝ NGƯỜI DÙNG																								
 	DMZ, NAT, Open Port, DoS	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
 	Port Knocking (TOTP)	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
@@ -42,7 +42,7 @@
 	Linux APP/Docker	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓
 	Suricata	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓
 	DraySOAR (License)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓
-	IDS/IPS (License)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	Coming soon	-	Coming soon	Coming soon	Coming soon
+	IDS/IPS	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓
 	Wi-Fi Marketing	✓	✓	✓	✓	✓							✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
 	Quản lý băng thông & Session & QoS	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	* Băng thông: theo nhóm IP * Session: theo IP	* Băng thông: theo nhóm IP * Session: theo IP	* Băng thông: theo nhóm IP * Session: theo IP	* Băng thông: theo nhóm IP * Session: theo IP	✓	* Băng thông: theo nhóm IP * Session: theo IP	✓	✓
 	VPN																								
@@ -58,6 +58,9 @@
 	WireGuard Throughput (Mbps)									-				350				40	40	40	100	300	-	900	900
 	SSL Throughput (Mbps)	120	120	120	120	120	300	300	90	-	90	400	20	1300	150	150	150	-	-	-	-	500	-	3300	3300
 	SD-WAN	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	✓	✓	-	-	-	-	✓	✓	✓	✓
+	AI																								
+	DrayMCP	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓	✓	-	✓	-	-	-	-
+	AI Gateway	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	✓	-	-	-	-
 	QUẢN LÝ THIẾT BỊ																								
 	Có thể sử dụng file backup của	-	2925/2926	2912	2912	2912	-	-	2920/2925	-	3220	-	-	-	2925/2926	2925/2926	2925/2926	-	-	-	2927	2927 (Export File)	-	-	-
 	DrayDDNS (tên miền miễn phí)	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓	✓
