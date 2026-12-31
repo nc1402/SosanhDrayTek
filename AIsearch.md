@@ -63,7 +63,7 @@ router:
   draymcp:
     row: "DrayMCP"
     op: "yes"
-    phrases: ["draymcp", "dray mcp", "dray-mcp", "mcp", "mcp server", "model context protocol"]
+    phrases: ["draymcp", "dray mcp", "dray-mcp", "mcp", "mcp server", "model context protocol", "ai"]
   ai_gateway:
     row: "AI Gateway"
     op: "yes"
