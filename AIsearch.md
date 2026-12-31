@@ -67,7 +67,7 @@ router:
   ai_gateway:
     row: "AI Gateway"
     op: "yes"
-    phrases: ["ai gateway", "ai-gateway", "aigateway", "gateway ai", "cổng kết nối ai"]
+    phrases: ["ai gateway", "ai-gateway", "aigateway", "gateway ai", "cổng kết nối ai", "ai"]
   suricata:
     row: "Suricata"
     op: "yes"
